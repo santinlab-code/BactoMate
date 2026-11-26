@@ -1,12 +1,35 @@
 # BactoMate Custom — release and development notes
 
-Documentation updated **6 November 2026**, extending the November 1
+Documentation updated **26 November 2026**, extending the November 1
 code reference **`811d5b6`**.
 Active custom branch: **BactoMate_Custom_New-Analyses**.
 The package still reports upstream version 2.9.5; custom milestones below are Git
 commits, not newly assigned upstream release numbers. These notes consolidate
 the custom history; [the change summary](../MODIFICATIONS_BACTOMATE_EN.md) defines
 current behavior and [the manual](BACTOMATE_USER_MANUAL.md) describes its use.
+
+## 26 November 2026 — offline sizing and Windows CPU startup
+
+The latest menu/history edits did not change the segmentation algorithm. Review
+found two startup risks: a local checkpoint still triggered an unbounded network
+lookup for bacterial size metadata, and each CPU frame reset PyTorch's native
+thread count from its background worker.
+
+The shared loader now prepares the exact neutral size parameters already used by
+the installer's HTTP-404 fallback, without a network request. Existing size files
+are preserved; atomic publication prevents concurrent readers seeing partial
+files. Checkpoints, calibration, diameters, thresholds and inference kwargs are
+unchanged. Windows package startup sets default OMP/MKL counts before heavy
+imports; explicit environment settings remain intact. Inference avoids resetting
+a CPU pool already at its reference count of one.
+
+Logs record entry into runtime preparation and elapsed time on completion.
+First-time kernel compilation can still be slow. The startup regression workflow
+checks Windows and Linux, including offline metadata, existing files, concurrency,
+and native PyTorch CPU operations from a fresh background thread. This focused
+check is not a complete Omnipose segmentation or a CUDA/driver test. The friend's
+exact cause still requires the Windows session log and the preview/File/Folder
+and GPU settings.
 
 ## 6 November 2026 — filter histories in settings pages
 

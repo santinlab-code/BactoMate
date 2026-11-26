@@ -1,6 +1,6 @@
 # BactoMate Custom — bilan consolidé des modifications
 
-Mise à jour : **6 novembre 2026**. Le code de référence du 1 novembre était
+Mise à jour : **26 novembre 2026**. Le code de référence du 1 novembre était
 **`811d5b6`** ; la section 13 décrit l’harmonisation suivante.
 Base : BactoMate **2.9.5**, commit **`2dfd181`**.
 Branche active : **BactoMate_Custom_New-Analyses**.
@@ -386,3 +386,22 @@ masques branchés, profils/signal manquants, enveloppes, largeur locale, moyenne
 Masques réels de validation : 114 cellules traitées (76 courbes, 38 droites), avec
 figures/exports inspectés. La localisation biologique, Mac/Windows natifs et
 l’exécution native R/MATLAB restent à valider localement.
+
+
+## 18. Démarrage de la segmentation Windows — 26 novembre 2026
+
+Même avec les poids Omnipose locaux, le chargeur pouvait attendre sans délai
+limite un fichier d’estimation de taille sur le réseau. Il prépare maintenant
+localement les mêmes paramètres neutres que l’ancien secours après HTTP 404,
+de façon atomique et sans remplacer un fichier existant. Windows initialise les
+nombres de threads OMP/MKL par défaut avant les imports lourds ; le calcul ne
+reconfigure plus un pool CPU déjà prêt. Les réglages explicites d’environnement
+restent conservés. Poids, calibration, diamètre, seuils et paramètres d’inférence
+ne changent pas. Les logs ajoutent une étape de démarrage et le temps total en fin
+de calcul.
+
+Un contrôle ciblé Windows/Linux couvre les métadonnées hors ligne, les fichiers
+existants, les accès concurrents et un calcul PyTorch CPU dans un thread neuf.
+Il ne remplace ni un essai Omnipose/CUDA complet ni le journal du cas signalé.
+Les dernières retouches de menus/historiques ne modifiaient pas le calcul de
+segmentation.

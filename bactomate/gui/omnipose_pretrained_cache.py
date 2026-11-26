@@ -118,6 +118,44 @@ def ensure_builtin_in_bactomate_cache(model_type: str, model_index: int = 0, use
     return validate_builtin_checkpoint(dest, model_type, model_index)
 
 
+def ensure_bacterial_size_fallback(model_dir: str | Path) -> Path:
+    """Prepare the baseline's neutral bacterial size model without a network request.
+
+    The patched Cellpose path loader asks for size_bact_phase_omnitorch_0.npy,
+    even for a local checkpoint and an explicit diameter. That estimator is not
+    shipped upstream; the installer patch creates these exact parameters after
+    an HTTP 404. Prepare the same fallback locally, preserving any existing file.
+    """
+    import logging
+    import os
+    import tempfile
+    import numpy as np
+
+    directory = Path(model_dir)
+    destination = directory / 'size_bact_phase_omnitorch_0.npy'
+    if destination.is_file():
+        if not destination.stat().st_size:
+            raise RuntimeError(f'Empty diameter metadata: {destination}. Keep a backup and remove this empty file before retrying.')
+        return destination
+    directory.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=directory, prefix='.bactomate-size-', suffix='.tmp', delete=False) as handle:
+            temporary = Path(handle.name)
+            np.save(handle, {'A': np.zeros(256), 'smean': np.zeros(256),
+                             'diam_mean': 30., 'ymean': 0.})
+        try:
+            # Atomic creation without replacing a pre-existing or concurrently written estimator.
+            os.link(temporary, destination)
+            logging.getLogger('bactomate').info(f'[model sizing] prepared local neutral bacterial estimator: {destination}')
+        except FileExistsError:
+            pass
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return destination
+
+
 def clear_bactomate_builtin_cache_entry(model_type: str, model_index: int = 0, use_torch: bool = True) -> None:
     """Remove one mirrored file so the next run re-copies from upstream."""
     p = bactomate_builtin_checkpoint_path(model_type, model_index, use_torch)

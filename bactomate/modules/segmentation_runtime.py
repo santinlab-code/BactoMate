@@ -9,6 +9,7 @@ import logging
 from pathlib import Path
 import platform
 import sys
+from time import perf_counter
 
 import numpy as np
 
@@ -119,7 +120,9 @@ def configure_inference(model):
         core = getattr(model, 'cp', model)
         if hasattr(core, 'mkldnn'):
             core.mkldnn = False
-        torch.set_num_threads(1)
+        # Rebuilding an already configured native pool inside a Qt worker can hang.
+        if torch.get_num_threads() != 1:
+            torch.set_num_threads(1)
 
 
 def preview_signature(image, checkpoint=None):
@@ -141,6 +144,8 @@ def evaluate_omnipose_plane(model, image, *, diameter=30., flow_threshold=.4,
     image = np.ascontiguousarray(image, dtype=np.float32)
     if image.ndim not in (2, 3) or image.size == 0 or not np.isfinite(image).all():
         raise ValueError('Segmentation needs a finite, nonempty YX or YXC image.')
+    started = perf_counter()
+    LOG.info(f'[segmentation stage] preparing runtime; device={model_device(model)}')
     configure_inference(model)
     diameter = float(diameter) if diameter is not None else 0.
     if not np.isfinite(diameter) or diameter < 0:
@@ -168,6 +173,7 @@ def evaluate_omnipose_plane(model, image, *, diameter=30., flow_threshold=.4,
     mask = np.asarray(mask)
     if mask.shape != image.shape[:2] or not np.issubdtype(mask.dtype, np.integer) or (mask < 0).any():
         raise ValueError(f'Invalid segmentation mask {mask.shape}; expected integer labels at {image.shape[:2]}.')
+    run['elapsed_seconds'] = round(perf_counter()-started, 3)
     run['parameters'] = dict(kwargs)
     run['cells'] = int(np.count_nonzero(np.unique(mask)))
     run['mask_sha256'] = hashlib.sha256(np.ascontiguousarray(mask, dtype=np.int64).tobytes()).hexdigest()

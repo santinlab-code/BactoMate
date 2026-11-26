@@ -559,6 +559,8 @@ def load_cellpose_segmentation_model(
     else:
         prepared = ensure_omni_in_model_path(path)
 
+    from bactomate.gui.omnipose_pretrained_cache import ensure_bacterial_size_fallback
+    ensure_bacterial_size_fallback(models.MODEL_DIR)
     try:
         return models.Cellpose(gpu=gpu, pretrained_model=prepared, omni=load_omni)
     except TypeError:

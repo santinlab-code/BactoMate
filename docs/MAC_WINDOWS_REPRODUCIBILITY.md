@@ -162,3 +162,32 @@ CUDA wheel. Native Mac operation uses MPS or CPU, without this NVIDIA helper.
 Validation on 3 November: **626 passed, 5 skipped** in the full Linux suite,
 with two existing warnings; the actual CPU installer smoke test passed at both
 diameters. Native macOS/Windows validation remains pending.
+
+
+## Windows waits at segmentation startup — 26 November 2026
+
+With this update, a local Omnipose checkpoint no longer needs a network request
+to obtain the neutral bacterial size-estimation fallback. The parameters match
+those previously created after HTTP 404; an existing size file is never replaced.
+The change applies to the shared loader in previews, folder previews and saved
+file/folder runs. Other model weights still need to be installed/cached normally.
+
+Windows starts its default OMP/MKL CPU pools with one thread before importing
+the inference stack; an already configured pool is not rebuilt for each frame.
+Explicit environment overrides remain intact. These startup changes preserve the
+CPU reference, model weights, requested diameter, thresholds and native image grid.
+
+Retest with the same phase TIFF and model, first with Use GPU unchecked. Record
+whether this is Preview or File/Folder, the exact commit and first/second-run
+times. With dependencies and checkpoint already installed, this bacterial sizing
+step should also work offline. The first Numba/kernel compilation can still take
+time; do not interpret every long first run as a deadlock. Logs now include
+`[segmentation stage] preparing runtime`, input/result provenance and elapsed
+seconds on success.
+
+If a run still stalls, keep its GUI log and session JSON, plus input dimensions,
+model, parameters, GPU setting and the last visible step. These are needed to
+distinguish model initialization, first-time compilation, inference and a driver
+issue. The new automated startup check covers Windows/Linux local sizing and
+native CPU thread startup; it does not establish full Omnipose counts, CUDA
+compatibility or the cause of an unlogged user session.
