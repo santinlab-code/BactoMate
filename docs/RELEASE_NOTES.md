@@ -31,6 +31,8 @@ check is not a complete Omnipose segmentation or a CUDA/driver test. The friend'
 exact cause still requires the Windows session log and the preview/File/Folder
 and GPU settings.
 
+Validation on 26 November: **11 passed on Windows and 11 passed on Linux**, with the pinned PyTorch 2.11.0 CPU wheel. [Startup regression run](https://github.com/santinlab-code/BactoMate/actions/runs/45812128878). The native check runs three CPU convolutions through the shared inference entry in a fresh background thread; it is not a full learned Omnipose or CUDA test.
+
 ## 6 November 2026 — filter histories in settings pages
 
 Cell and Foci histories and their details appear below the respective Cell filters

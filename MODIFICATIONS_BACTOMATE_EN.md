@@ -400,3 +400,5 @@ A focused Windows/Linux workflow checks offline sizing, existing files, concurre
 initialization and fresh native PyTorch CPU worker startup. This does not replace
 full Omnipose/CUDA testing or the affected session log. The most recent menu and
 filter-history changes did not modify the segmentation computation.
+
+Validation on 26 November: **11 passed on Windows and 11 passed on Linux**, with the pinned PyTorch 2.11.0 CPU wheel. [Startup regression run](https://github.com/santinlab-code/BactoMate/actions/runs/45812128878). The native check runs three CPU convolutions through the shared inference entry in a fresh background thread; it is not a full learned Omnipose or CUDA test.

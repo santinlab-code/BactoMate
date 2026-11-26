@@ -405,3 +405,5 @@ existants, les accès concurrents et un calcul PyTorch CPU dans un thread neuf.
 Il ne remplace ni un essai Omnipose/CUDA complet ni le journal du cas signalé.
 Les dernières retouches de menus/historiques ne modifiaient pas le calcul de
 segmentation.
+
+Validation du 26 novembre : **11 réussis sous Windows et 11 sous Linux**, avec PyTorch CPU 2.11.0. [Résultats des contrôles](https://github.com/santinlab-code/BactoMate/actions/runs/45812128878). Le contrôle natif exécute trois convolutions CPU via l’entrée d’inférence commune dans un thread neuf ; ce n’est pas une segmentation Omnipose complète ni un test CUDA.

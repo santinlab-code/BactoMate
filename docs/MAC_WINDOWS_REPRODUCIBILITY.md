@@ -191,3 +191,5 @@ distinguish model initialization, first-time compilation, inference and a driver
 issue. The new automated startup check covers Windows/Linux local sizing and
 native CPU thread startup; it does not establish full Omnipose counts, CUDA
 compatibility or the cause of an unlogged user session.
+
+Validation on 26 November: **11 passed on Windows and 11 passed on Linux**, with the pinned PyTorch 2.11.0 CPU wheel. [Startup regression run](https://github.com/santinlab-code/BactoMate/actions/runs/45812128878). The native check runs three CPU convolutions through the shared inference entry in a fresh background thread; it is not a full learned Omnipose or CUDA test.
