@@ -8,6 +8,12 @@ commits, not newly assigned upstream release numbers. These notes consolidate
 the custom history; [the change summary](../MODIFICATIONS_BACTOMATE_EN.md) defines
 current behavior and [the manual](BACTOMATE_USER_MANUAL.md) describes its use.
 
+## 26 November 2026 — Windows segmentation defaults to CPU
+
+Segmentation's **Use GPU** starts unchecked on Windows and returns to unchecked
+after the main or preview Reset. Users can enable it explicitly; saved explicit
+choices are still restored. macOS/Linux defaults are unchanged.
+
 ## 26 November 2026 — offline sizing and Windows CPU startup
 
 The latest menu/history edits did not change the segmentation algorithm. Review

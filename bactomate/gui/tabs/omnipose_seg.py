@@ -421,7 +421,7 @@ class OmniposeSegTab(QWidget):
             self._sync_mask_threshold_spinbox_for_model()
             pv_mask.setValue(self.mask_threshold.value())
             pv_cluster.setChecked(self.cluster.isChecked())
-            self.use_gpu.setChecked(True)
+            self.use_gpu.setChecked(sys.platform != "win32")
             self.create_overlay.setChecked(True)
             if preview_dialog is not None:
                 try:
@@ -1467,7 +1467,7 @@ class OmniposeSegTab(QWidget):
         main_layout.addWidget(self._seg_tuning_widget)
         self._seg_tuning_layout_index = main_layout.indexOf(self._seg_tuning_widget)
         self.use_gpu = QCheckBox('Use GPU')
-        self.use_gpu.setChecked(True)
+        self.use_gpu.setChecked(sys.platform != "win32")
         self.use_gpu.setToolTip('Uncheck on both computers for the common CPU reference calculation. GPU results can differ between Apple MPS and NVIDIA CUDA.')
         self.create_overlay = QCheckBox('Create overlay visualization')
         self.create_overlay.setChecked(True)
@@ -2433,7 +2433,7 @@ class OmniposeSegTab(QWidget):
         self.diameter.setValue(d)
         self.flow_threshold.setValue(f)
         self.mask_threshold.setValue(m)
-        self.use_gpu.setChecked(True)
+        self.use_gpu.setChecked(sys.platform != "win32")
         self.cluster.setChecked(False)
         self.create_overlay.setChecked(True)
         self.assign_persistent_cellids.setChecked(True)
