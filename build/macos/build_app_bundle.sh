@@ -138,7 +138,12 @@ fi
 
 if [ -n "$FRAMEWORK_ROOT" ] && [ -d "$FRAMEWORK_ROOT" ]; then
     echo "Copying Python.framework..."
-    rsync -a "$FRAMEWORK_ROOT/" "$FRAMEWORKS_DIR/Python.framework/"
+    # Only this Python version, without packages installed globally on the build Mac.
+    mkdir -p "$FRAMEWORKS_DIR/Python.framework/Versions"
+    rsync -a \
+        --exclude "/lib/python$PY_MM/site-packages/*" \
+        --exclude "/Resources/English.lproj/Documentation" \
+        "$FRAMEWORK_ROOT/Versions/$PY_MM/" "$FRAMEWORKS_DIR/Python.framework/Versions/$PY_MM/"
     (
         cd "$FRAMEWORKS_DIR/Python.framework"
         ln -sfn "$PY_MM" Versions/Current
@@ -307,6 +312,11 @@ fi
 chmod +x "$LAUNCHER_BIN"
 chmod +x "$RESOURCES_DIR/setup/"*.sh "$RESOURCES_DIR/setup/macos/"*.sh 2>/dev/null || true
 
+if [ -d "$FRAMEWORKS_DIR/Python.framework/Versions/$PY_MM" ]; then
+    echo "Checking that the app does not depend on this Mac's libraries..."
+    "$VENV_PYTHON" "$SCRIPT_DIR/make_portable.py" "$APP_DIR" "$PY_BASE_PREFIX"
+fi
+
 echo "Creating Info.plist..."
 APP_VERSION="$("$VENV_PYTHON" - <<'PY'
 from bactomate import __version__
@@ -379,7 +389,13 @@ if command -v codesign >/dev/null 2>&1; then
     find "$RESOURCES_DIR/venv/bin" -type f -perm -111 -print0 \
         | xargs -0 -n 1 codesign -f -s - 2>/dev/null || true
     codesign -f -s - "$LAUNCHER_BIN" 2>/dev/null || true
-    codesign -f -s - --deep "$APP_DIR" >/dev/null 2>&1 || true
+    if [ -d "$FRAMEWORKS_DIR/Python.framework/Versions/$PY_MM" ]; then
+        if [ -d "$FRAMEWORKS_DIR/Python.framework/Versions/$PY_MM/Resources/Python.app" ]; then
+            codesign -f -s - "$FRAMEWORKS_DIR/Python.framework/Versions/$PY_MM/Resources/Python.app"
+        fi
+        codesign -f -s - "$FRAMEWORKS_DIR/Python.framework/Versions/$PY_MM"
+    fi
+    codesign -f -s - "$APP_DIR"
 fi
 
 echo "Verifying bundled Python..."
