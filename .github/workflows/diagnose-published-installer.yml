@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 58505ec
+          ref: 58505ec487921183e43032031aed18855d99cf6b
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:

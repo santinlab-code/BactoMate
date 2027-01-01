@@ -31,11 +31,10 @@ jobs:
         with:
           python-version: '3.11'
       - name: Extract the source as a user would
-        shell: bash
+        shell: pwsh
         run: |
-          git archive --format=zip -o "$RUNNER_TEMP/source.zip" HEAD
-          mkdir -p "/c/Bacto Mate (1)"
-          unzip -q "$RUNNER_TEMP/source.zip" -d "/c/Bacto Mate (1)"
+          git archive --format=zip -o "$env:RUNNER_TEMP\source.zip" HEAD
+          Expand-Archive -LiteralPath "$env:RUNNER_TEMP\source.zip" -DestinationPath 'C:\Bacto Mate (1)'
       - name: Make Python 3.11 visible to the py launcher
         shell: pwsh
         run: |
