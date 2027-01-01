@@ -14,11 +14,12 @@ current behavior and [the manual](BACTOMATE_USER_MANUAL.md) describes its use.
 
 Two packages, omnipose 1.1.4 (2026) and cellpose-omni 0.9.1 (2023), install files in the
 same `cellpose_omni` folder; the last one written wins, and package versions look identical.
-On a Windows CI computer, the previous installer's commands left the 2023 files: 0 to 4 of
+On a Windows CI computer, the previous installer's commands left the 2023 files
+([run](https://github.com/santinlab-code/BactoMate/actions/runs/53180921677)): 0 to 4 of
 nine drawn bacteria were found depending on the diameter, automatic diameter failed, and
 in a Linux reproduction with the same files the affinity model did not load. With the
 2026 files, all nine are found. An environment where the 2026 files were written last is not
-affected.
+affected; this is what the previous macOS installer's commands produce (checked on Linux).
 The installers now always write the omnipose 1.1.4 files last. The installation check
 segments nine drawn bacteria and requires nine masks. An environment with the old engine
 refuses to segment and asks for a reinstallation instead of returning wrong masks.
