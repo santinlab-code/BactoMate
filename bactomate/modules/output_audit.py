@@ -31,7 +31,7 @@ def audit_outputs(root,progress=None):
         if progress:progress(f'Inspecting generated files: {i+1}/{len(files)}')
         try:
             size=path.stat().st_size
-            row=dict(path=str(path.relative_to(root)),role=role(path),size_bytes=size,same_content=[],same_table=[])
+            row=dict(path=path.relative_to(root).as_posix(),role=role(path),size_bytes=size,same_content=[],same_table=[])
             if size:
                 with path.open('rb') as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
                 groups[(size,digest)].append(row)
@@ -47,7 +47,7 @@ def audit_outputs(root,progress=None):
         if book.suffix.lower()!='.xlsx':continue
         for suffix,sheet in [('_summary.csv','Summary'),('_per_cell.csv','Per-Cell Data'),('_foci.csv','Foci')]:
             csv=book.with_name(book.stem+suffix)
-            key=str(csv.relative_to(root))
+            key=csv.relative_to(root).as_posix()
             if key not in by_path:continue
             try:
                 import pandas as pd

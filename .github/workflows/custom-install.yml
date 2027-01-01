@@ -16,10 +16,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: custom-install-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   windows:
     name: Windows installer and full tests
@@ -63,11 +59,12 @@ jobs:
           call launch_windows.bat --version < nul
           if errorlevel 1 exit /b 1
           call launch_windows.bat --smoke-test < nul
-      - name: Full tests (headless Qt)
+      - name: Full tests (native Windows display and fonts)
         shell: cmd
+        timeout-minutes: 30
         working-directory: 'C:\Bacto Mate (1)'
         env:
-          QT_QPA_PLATFORM: offscreen
+          QT_QPA_PLATFORM: windows
         run: |
           venv\Scripts\python.exe -m pip install pytest
           venv\Scripts\python.exe -m pytest tests/ -q --tb=short
