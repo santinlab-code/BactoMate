@@ -12,6 +12,8 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+# The ready-to-run Windows folder has its own Python and launcher; these tests also run there.
+PORTABLE = (ROOT / "runtime" / "Python311").is_dir()
 LOCKS = ("windows", "macos", "linux")
 BATCH_FILES = [p for p in [*ROOT.glob("*.bat"), *(ROOT / "setup").rglob("*.bat"), *(ROOT / "build").rglob("*.bat")]]
 
@@ -123,7 +125,10 @@ def test_mac_scripts_do_not_paste_paths_into_python_code():
 
 
 def test_root_launcher_is_the_strict_launcher():
-    assert (ROOT / "launch_windows.bat").read_bytes() == (ROOT / "setup/windows/launch_strict.bat").read_bytes()
+    expected = (ROOT / "setup/windows" / ("launch_bundle.bat" if PORTABLE else "launch_strict.bat")).read_bytes()
+    assert (ROOT / "launch_windows.bat").read_bytes() == expected
+    if PORTABLE:
+        assert (ROOT / "BactoMate.bat").read_bytes() == expected
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="requires Windows cmd.exe")
@@ -134,8 +139,11 @@ def test_launcher_reports_a_missing_venv_in_a_folder_with_parentheses(tmp_path):
     result = subprocess.run(["cmd", "/d", "/c", "launch_windows.bat"], cwd=folder, input="\n",
                             capture_output=True, text=True, timeout=30)
     assert result.returncode == 1
-    assert "venv not found" in result.stdout
-    assert "install.bat first" in result.stdout
+    if PORTABLE:
+        assert "Bundled Python runtime not found" in result.stdout
+    else:
+        assert "venv not found" in result.stdout
+        assert "install.bat first" in result.stdout
 
 
 def test_install_path_length_limit():

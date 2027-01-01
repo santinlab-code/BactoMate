@@ -19,6 +19,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: portable-builds-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   GITHUB_ASSET_MAX_BYTES: 2147000000
 
