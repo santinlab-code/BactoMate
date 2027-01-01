@@ -1,6 +1,6 @@
 name: Ready-to-run versions (Windows ZIP and macOS DMG)
 
-# Edit build/portable_release.txt to build a new version. Each package is tested on another
+# Edit build/portable_release.txt to build a new version; packaging changes also start a build. Each package is tested on another
 # computer than the one that built it, then attached to a DRAFT release. Nothing is public
 # until a maintainer opens the draft on GitHub and publishes it.
 
@@ -10,6 +10,10 @@ on:
     branches: [BactoMate_Custom_New-Analyses]
     paths:
       - 'build/portable_release.txt'
+      - 'build/macos/build_app_bundle.sh'
+      - 'build/macos/create_dmg.sh'
+      - 'build/macos/make_portable.py'
+      - 'build/windows/**'
       - '.github/workflows/portable-builds.yml'
 
 permissions:
