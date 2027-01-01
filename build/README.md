@@ -24,6 +24,13 @@ Only people with write access see the draft. Open the repository's Releases page
 files, then click **Publish release** to give testers a public link. A package whose tests fail
 is not attached.
 
+If GitHub has no Mac available, build and test the DMG on your own Mac (Apple Silicon, macOS 14+,
+Python 3.11 from python.org, 20 GB free). Everything stays in `~/BactoMate_dmg_build`:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/santinlab-code/BactoMate/BactoMate_Custom_New-Analyses/build/macos/make_and_test_dmg.sh)"
+```
+
 ## Native outputs
 
 | Platform | Commands from the project root | Output |
