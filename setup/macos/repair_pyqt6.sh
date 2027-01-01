@@ -25,6 +25,8 @@ if [ ! -x "$VENV_PIP" ]; then
     VENV_PIP="$PROJECT_ROOT/venv/bin/pip3"
 fi
 
+export BACTOMATE_ROOT="$PROJECT_ROOT"  # read by the Python checks: the path may contain quotes
+
 # Verify venv Python exists
 if [ ! -x "$VENV_PYTHON" ]; then
     echo "ERROR: Python interpreter not found in venv: $VENV_PYTHON"
@@ -50,9 +52,9 @@ else
     TEST_OUTPUT=$("$VENV_PYTHON" -c "
 import sys, os
 sys.path.insert(0, '.')
-os.environ['QT_PLUGIN_PATH'] = '$PROJECT_ROOT/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins'
+os.environ['QT_PLUGIN_PATH'] = os.environ['BACTOMATE_ROOT'] + '/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins'
 from PyQt6.QtCore import QCoreApplication
-QCoreApplication.setLibraryPaths(['$PROJECT_ROOT/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins'])
+QCoreApplication.setLibraryPaths([os.environ['BACTOMATE_ROOT'] + '/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins'])
 from PyQt6.QtWidgets import QApplication
 import sys
 app = QApplication(sys.argv)
@@ -95,7 +97,7 @@ if [ "${NEEDS_REINSTALL:-0}" = "1" ]; then
     fi
     
     # Use --no-cache-dir to avoid corrupted cache issues
-    if ! "$VENV_PIP" install --no-cache-dir "PyQt6>=6.6.0" 2>&1; then
+    if ! "$VENV_PIP" install --no-cache-dir "PyQt6>=6.6.0" -c "$PROJECT_ROOT/setup/locks/macos.txt" 2>&1; then
         echo "WARNING: Failed to install PyQt6>=6.6.0, trying latest version..."
         if ! "$VENV_PIP" install --no-cache-dir PyQt6 2>&1; then
             echo "ERROR: Failed to install PyQt6. Network may be unavailable or PyPI may be unreachable."
@@ -113,9 +115,9 @@ if [ "${NEEDS_REINSTALL:-0}" = "1" ]; then
     TEST_OUTPUT=$("$VENV_PYTHON" -c "
 import sys, os
 sys.path.insert(0, '.')
-os.environ['QT_PLUGIN_PATH'] = '$PROJECT_ROOT/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins'
+os.environ['QT_PLUGIN_PATH'] = os.environ['BACTOMATE_ROOT'] + '/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins'
 from PyQt6.QtCore import QCoreApplication
-QCoreApplication.setLibraryPaths(['$PROJECT_ROOT/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins'])
+QCoreApplication.setLibraryPaths([os.environ['BACTOMATE_ROOT'] + '/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins'])
 from PyQt6.QtWidgets import QApplication
 import sys
 app = QApplication(sys.argv)

@@ -223,7 +223,7 @@ echo ""
 echo "Verifying PyQt6 installation..."
 python3 -c "import PyQt6; print('✓ PyQt6 imported successfully')" || {
     echo "✗ PyQt6 import failed. Installing PyQt6..."
-    pip install "PyQt6>=6.6.0"
+    "$VENV_PYTHON" -m pip install "PyQt6>=6.6.0" -c "$PROJECT_ROOT/setup/locks/macos.txt"
     python3 -c "import PyQt6; print('✓ PyQt6 installed and imported')"
 }
 
@@ -242,20 +242,22 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
 fi
 
 # Step 10: Check for Qt cocoa plugin
-echo ""
-echo "Checking for Qt cocoa plugin..."
-PYTHON_VERSION=$(python3 -c "import sys; print(f'python{sys.version_info.major}.{sys.version_info.minor}')" 2>/dev/null || echo "python3.11")
-PLUGIN_PATH="$PROJECT_ROOT/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib"
-if [ -f "$PLUGIN_PATH" ]; then
-    echo "✓ Cocoa plugin found at: $PLUGIN_PATH"
-else
-    echo "✗ Cocoa plugin not found. Reinstalling PyQt6..."
-    pip uninstall -y PyQt6 PyQt6-Qt6 PyQt6-sip 2>/dev/null || true
-    pip install --no-cache-dir "PyQt6>=6.6.0"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    echo ""
+    echo "Checking for Qt cocoa plugin..."
+    PYTHON_VERSION=$(python3 -c "import sys; print(f'python{sys.version_info.major}.{sys.version_info.minor}')" 2>/dev/null || echo "python3.11")
+    PLUGIN_PATH="$PROJECT_ROOT/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins/platforms/libqcocoa.dylib"
     if [ -f "$PLUGIN_PATH" ]; then
-        echo "✓ Cocoa plugin now found"
+        echo "✓ Cocoa plugin found at: $PLUGIN_PATH"
     else
-        echo "✗ WARNING: Cocoa plugin still not found after reinstall"
+        echo "✗ Cocoa plugin not found. Reinstalling PyQt6..."
+        pip uninstall -y PyQt6 PyQt6-Qt6 PyQt6-sip 2>/dev/null || true
+        "$VENV_PYTHON" -m pip install --no-cache-dir "PyQt6>=6.6.0" -c "$PROJECT_ROOT/setup/locks/macos.txt"
+        if [ -f "$PLUGIN_PATH" ]; then
+            echo "✓ Cocoa plugin now found"
+        else
+            echo "✗ WARNING: Cocoa plugin still not found after reinstall"
+        fi
     fi
 fi
 
@@ -263,16 +265,16 @@ fi
 echo ""
 echo "Testing PyQt6 (this may take a moment)..."
 PYTHON_VERSION=$(python3 -c "import sys; print(f'python{sys.version_info.major}.{sys.version_info.minor}')" 2>/dev/null || echo "python3.11")
-TEST_OUTPUT=$(python3 -c "
+TEST_OUTPUT=$(BACTOMATE_ROOT="$PROJECT_ROOT" python3 -c "
 import sys, os
-project_root = '$PROJECT_ROOT'
+project_root = os.environ['BACTOMATE_ROOT']
 os.environ['QT_PLUGIN_PATH'] = project_root + '/venv/lib/${PYTHON_VERSION}/site-packages/PyQt6/Qt6/plugins'
 from PyQt6.QtCore import QCoreApplication
 QCoreApplication.setLibraryPaths([os.environ.get('QT_PLUGIN_PATH', '')])
 from PyQt6.QtWidgets import QApplication
 app = QApplication(sys.argv)
 print('SUCCESS')
-" 2>&1)
+" 2>&1) || true  # reported and repaired below
 
 if echo "$TEST_OUTPUT" | grep -q "SUCCESS"; then
     echo "✓ PyQt6 test passed!"

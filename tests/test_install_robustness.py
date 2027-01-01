@@ -116,6 +116,12 @@ def test_batch_files_use_crlf_and_survive_parentheses_in_the_folder_name():
         assert depth == 0, file.name
 
 
+def test_mac_scripts_do_not_paste_paths_into_python_code():
+    """A folder such as "Anna's Mac" turned the pasted path into a Python syntax error."""
+    for script in (ROOT / "setup" / "macos").glob("*.sh"):
+        assert "'$PROJECT_ROOT" not in script.read_text(encoding="utf-8"), script.name
+
+
 def test_root_launcher_is_the_strict_launcher():
     assert (ROOT / "launch_windows.bat").read_bytes() == (ROOT / "setup/windows/launch_strict.bat").read_bytes()
 
