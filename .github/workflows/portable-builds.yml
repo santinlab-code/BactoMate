@@ -14,6 +14,8 @@ on:
       - 'build/macos/create_dmg.sh'
       - 'build/macos/make_portable.py'
       - 'build/windows/**'
+      - 'setup/**'
+      - 'requirements.txt'
       - '.github/workflows/portable-builds.yml'
 
 permissions:

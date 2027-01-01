@@ -212,7 +212,8 @@ def test_model_weights_are_loaded_whatever_the_checkpoint_layout(tmp_path, layou
     path = tmp_path / "my_model.pth"
     torch.save(saved, path)
     model = load_cellpose_segmentation_model(gpu=False, loader_path=path, pretrained_path=path)
-    network = {k.replace("module.", ""): v for k, v in model.cp.net.state_dict().items()}
+    # omnipose 1.1.4 uses the GPU of a Mac even with gpu=False: compare the values on the CPU.
+    network = {k.replace("module.", ""): v.cpu() for k, v in model.cp.net.state_dict().items()}
     assert all(torch.equal(network[k], v) for k, v in weights.items() if k in network)
 
 
