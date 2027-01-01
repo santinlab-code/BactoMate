@@ -116,6 +116,7 @@ touch "$RESOURCES_DIR/Logs/.gitkeep"
 echo "Copying virtual environment..."
 # Leave out build-time and test-only files so the DMG stays under GitHub's 2 GiB asset limit.
 # mahotas imports its tests package at load time, so it keeps it.
+# Three Qt database drivers need ODBC, PostgreSQL or Mimer on the Mac; BactoMate does not use them.
 SITE_PACKAGES_GLOB="/lib/python*/site-packages"
 rsync -a \
     --include "$SITE_PACKAGES_GLOB/mahotas/tests/" \
@@ -123,6 +124,9 @@ rsync -a \
     --exclude "$SITE_PACKAGES_GLOB/tensorflow/include/" \
     --exclude "$SITE_PACKAGES_GLOB/torch/include/" \
     --exclude "$SITE_PACKAGES_GLOB/cmake/" \
+    --exclude "$SITE_PACKAGES_GLOB/PyQt6/Qt6/plugins/sqldrivers/libqsqlodbc.dylib" \
+    --exclude "$SITE_PACKAGES_GLOB/PyQt6/Qt6/plugins/sqldrivers/libqsqlpsql.dylib" \
+    --exclude "$SITE_PACKAGES_GLOB/PyQt6/Qt6/plugins/sqldrivers/libqsqlmimer.dylib" \
     --exclude "/bin/cmake" \
     --exclude "/bin/ccmake" \
     --exclude "/bin/cpack" \
@@ -350,7 +354,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>CFBundleVersion</key>
     <string>${APP_VERSION}</string>
     <key>LSMinimumSystemVersion</key>
-    <string>14.0</string>
+    <string>14.4</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSPrincipalClass</key>

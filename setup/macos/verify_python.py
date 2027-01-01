@@ -53,8 +53,8 @@ def check_machine(system: str, machine: str, macos: str = "") -> Optional[str]:
             "  PyTorch 2.11 has no Intel Mac build. On an Apple Silicon Mac, this means the Python\n"
             "  or Terminal runs under Rosetta: use the python.org 3.11 installer and a normal Terminal."
         )
-    if system == "Darwin" and macos and int(macos.split(".")[0]) < 14:
-        return f"macOS 14 (Sonoma) or later is required (found {macos}). Update macOS, then install again."
+    if system == "Darwin" and macos and tuple(int(n) for n in f"{macos}.0".split(".")[:2]) < (14, 4):
+        return f"macOS 14.4 (Sonoma) or later is required (found {macos}). Update macOS, then install again."
     return None
 
 

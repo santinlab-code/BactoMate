@@ -32,8 +32,8 @@ models based on Segment Anything (Cellpose-SAM) and DINOv3.
 ## Next
 
 1. **Ready-to-run Windows ZIP and macOS DMG** built from this branch, so that testers need
-   neither Python nor a 10–30 minute installation. Build scripts exist; the bundles must be
-   built, tested on clean computers and kept under GitHub's 2 GB limit per file.
+   neither Python nor a 10–30 minute installation. Both are built, tested and attached to a
+   draft release. Remaining: open the downloaded DMG once as a tester would, then publish.
 2. **Test on real computers:** Windows with and without an NVIDIA GPU, macOS on Apple
    Silicon, with real ND2 files. CI has no GPU and uses drawn bacteria.
 3. **Feedback channel:** GitHub Issues are disabled on this repository

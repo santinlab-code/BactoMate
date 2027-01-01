@@ -39,7 +39,7 @@ cat > "$DMG_README" << 'READMEEOF'
 BactoMate Custom - ready-to-run version for macOS
 =================================================
 
-Requires an Apple Silicon Mac (M1 or later) with macOS 14 or later.
+Requires an Apple Silicon Mac (M1 or later) with macOS 14.4 or later.
 Nothing else to install: Python and every component are inside the app.
 
 1. Drag BactoMate onto the Applications shortcut. If Finder asks, replace the older BactoMate.
@@ -59,7 +59,8 @@ On macOS 14 you can instead double-click "Open BactoMate.command" in this window
 On a Mac managed by your institute, the IT service may need to allow the app.
 
 The first start can take one or two minutes. Cellpose-SAM, Spotiflow and Trackastra download
-their model the first time you use them, so they need Internet once.
+their model the first time you use them, so they need Internet once. So does the Omnipose
+model bact_phase_affinity; the phase and fluorescence models are included.
 
 To report a problem, send the version shown in Help > About and the latest BactoMate log.
 READMEEOF

@@ -18,6 +18,7 @@ This version computes on the processor (CPU). To use an NVIDIA graphics card, in
 from source: https://github.com/santinlab-code/BactoMate
 
 Cellpose-SAM, Spotiflow and Trackastra download their model the first time you use
-them, so they need Internet once. Omnipose bacterial models are included.
+them, so they need Internet once. So does the Omnipose model bact_phase_affinity; the phase
+and fluorescence models are included.
 
 To report a problem, send the version shown in Help > About and the latest file in Logs.

@@ -17,14 +17,15 @@ build. Packaging is separate from updating this branch's source/docs on GitHub.
 
 The `portable-builds.yml` workflow builds both packages, tests each one on another computer
 than the one that built it, and attaches them to a **draft** GitHub release. To start it, write
-a new version name in `build/portable_release.txt`, commit and push. The release text comes from
+a new version name in `build/portable_release.txt`, commit and push. Nothing else starts it, so
+that an existing draft is not replaced by accident. The release text comes from
 `build/portable_release_notes.md`.
 
 Only people with write access see the draft. Open the repository's Releases page, check the
 files, then click **Publish release** to give testers a public link. A package whose tests fail
 is not attached.
 
-If GitHub has no Mac available, build and test the DMG on your own Mac (Apple Silicon, macOS 14+,
+If GitHub has no Mac available, build and test the DMG on your own Mac (Apple Silicon, macOS 14.4+,
 Python 3.11 from python.org, 20 GB free). Everything stays in `~/BactoMate_dmg_build`:
 
 ```bash

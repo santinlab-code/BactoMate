@@ -4,7 +4,7 @@ No Python installation is needed.
 | Computer | File | Start |
 | --- | --- | --- |
 | Windows 10/11, 64-bit | `BactoMate-Custom-win64.zip` | Right-click the ZIP > Properties > Unblock, extract it, then open `BactoMate.bat` |
-| Mac with Apple Silicon (M1 or later), macOS 14+ | `BactoMate-Custom-macOS.dmg` | Drag BactoMate to Applications, open it, then System Settings > Privacy & Security > Open Anyway |
+| Mac with Apple Silicon (M1 or later), macOS 14.4+ | `BactoMate-Custom-macOS.dmg` | Drag BactoMate to Applications, open it, then System Settings > Privacy & Security > Open Anyway |
 
 Each package contains a "READ ME FIRST" file with the details. Windows and macOS show a security
 warning the first time because this laboratory version has no commercial signature.
@@ -12,6 +12,9 @@ warning the first time because this laboratory version has no commercial signatu
 **If you installed BactoMate on Windows before January 2027, redo the segmentations made with it:**
 that installation could contain an old engine that misses most bacteria
 ([details](https://github.com/santinlab-code/BactoMate/blob/BactoMate_Custom_New-Analyses/docs/RELEASE_NOTES.md)).
+
+Cellpose-SAM, Spotiflow, Trackastra and the Omnipose model `bact_phase_affinity` are downloaded
+the first time you use them; the Omnipose phase and fluorescence models are included.
 
 The Windows package computes on the CPU. For an NVIDIA graphics card, install from source.
 
