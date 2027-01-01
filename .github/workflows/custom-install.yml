@@ -59,6 +59,14 @@ jobs:
           call launch_windows.bat --version < nul
           if errorlevel 1 exit /b 1
           call launch_windows.bat --smoke-test < nul
+      - name: Use a normal screen size (layout tests need more than 1024x768)
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          "Before: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Start-Sleep -Seconds 3
+          pwsh -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; 'After: ' + [System.Windows.Forms.Screen]::PrimaryScreen.Bounds"
       - name: Full tests (native Windows display and fonts)
         shell: cmd
         timeout-minutes: 30
