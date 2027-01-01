@@ -94,7 +94,7 @@ venv there; keep experiment results separate from source replacement.
 Manual fallback for a suitable existing Python 3.11 environment:
 
 ```bash
-python -m pip install -r requirements.txt
+python setup/install_dependencies.py
 python -m pip install -e .
 python setup/apply_all_patches.py
 python main.py --smoke-test
@@ -108,6 +108,8 @@ repairs. Do not upgrade scientific/backend dependencies indiscriminately.
 | Location | Role |
 | --- | --- |
 | `setup/macos/` | Installer, real launcher, fresh venv, Qt repair and GPU helpers |
+| `setup/locks/` | Exact dependency versions per platform, used by both installers and CI |
+| `setup/install_dependencies.py` | Installs those versions and the correct Omnipose engine |
 | `setup/windows/` | Installer, launcher templates, constraints and dependency repairs |
 | `setup/apply_all_patches.py` | Shared Omnipose/Cellpose compatibility patches |
 | `setup/dev/` | Optional developer diagnostics |

@@ -1,6 +1,6 @@
 # Install and launch the custom branch on Windows
 
-Current branch: **BactoMate_Custom_New-Analyses**. Updated 3 November 2026.
+Current branch: **BactoMate_Custom_New-Analyses**. Updated 1 January 2027.
 [Setup overview](../setup/README.md) · [Acceptance tests](../GUIDE_TEST_BACTOMATE_EN.md)
 
 ## Install from this branch
@@ -14,6 +14,9 @@ its `py` launcher, and the [Microsoft VC++ Redistributable x64](https://learn.mi
 Use a writable folder such as `C:\Users\<you>\BactoMate_custom`; avoid Program
 Files and do not run as Administrator, which can interfere with drag-and-drop.
 Conda/Store interpreters and other Python versions are not installer substitutes.
+Keep the folder path short (at most 90 characters, for example `C:\BactoMate`): extracting
+the GitHub ZIP in Downloads repeats the long branch name twice. The installer checks this.
+Allow about 10 GB of free disk space and 10–30 minutes.
 
 Clone/extract the entire active branch. In Command Prompt at the folder containing
 `main.py`, run:
@@ -26,7 +29,7 @@ launch_windows.bat
 If Windows blocks scripts, unblock the downloaded ZIP in Properties and extract
 again. Run the installer from an existing Command Prompt to retain failure output.
 The installer verifies Python, creates a fresh `venv` (keeping an existing one
-as `venv.previous`), installs constrained requirements
+as `venv.previous`), installs the exact versions in `setup/locks/windows.txt`
 and the editable package, applies patches/Spotiflow repairs, checks the result
 and creates launcher assets. The common DBSCAN 0.0.12 wheel avoids the normal need for
 C++ Build Tools. Internet access is needed for packages/models not yet installed.
@@ -40,7 +43,7 @@ launch_windows.bat
 ```
 
 Alternatively activate `venv\Scripts\activate` and run `bactomate`. The version
-can remain 2.9.5; use the Git commit/branch to identify the custom build. Keep the
+remains 2.9.5; the custom build (commit and date) is shown by `--version` and Help → About. Keep the
 project in its final location. Recreate its venv after a move or new ZIP extraction;
 a copied venv can still point to the old code.
 
@@ -50,10 +53,14 @@ a copied venv can still point to the old code.
 | --- | --- |
 | No installer window / immediate close | Run from Command Prompt, confirm extracted source root and Python 3.11 x64 |
 | DLL load failed / c10.dll / torch import failure | Install VC++ x64 runtime; confirm 64-bit Python; rebuild with the installer |
+| "The segmentation engine in this environment is outdated" | Run the installer again. Redo segmentations made with that installation |
+| "folder path is too long" | Move the folder containing `main.py` to `C:\BactoMate` and run the installer there |
+| `venv.previous` already exists | Delete or rename that backup folder, then run the installer again |
+| A feature is marked FAIL at the end of installation | The rest of BactoMate works; send `Logs\install_last.log` to the maintainer |
 | dbscan wheel/build error | Use platform installer/constraints with Python 3.11 x64 rather than compiling an unpinned version |
 | Drag-and-drop fails | Run normally, without Administrator privileges |
 | CUDA unavailable | Check NVIDIA driver/device and installed PyTorch build; CPU remains supported |
-| ILP tracking import failure | Reinstall constrained requirements in this venv; the solver API must match Trackastra |
+| ILP tracking import failure | Run the installer again; the solver API must match Trackastra |
 
 For incompatible Cellpose/Omnipose checkpoint loading:
 
@@ -93,7 +100,8 @@ created Python 3.11 x64 environment, the core fallback is:
 
 ```bat
 py -3.11 -m venv venv
-venv\Scripts\python.exe -m pip install -r requirements.txt -c setup\windows\constraints.txt
+venv\Scripts\python.exe -m pip install "pip>=24.2,<26"
+venv\Scripts\python.exe setup\install_dependencies.py
 venv\Scripts\python.exe -m pip install -e .
 venv\Scripts\python.exe setup\apply_all_patches.py
 venv\Scripts\python.exe setup\windows\ensure_spotiflow_deps.py

@@ -1,6 +1,6 @@
 # BactoMate Custom — bilan consolidé des modifications
 
-Mise à jour : **26 novembre 2026**. Le code de référence du 1 novembre était
+Mise à jour : **1er janvier 2027**. Le code de référence du 1 novembre était
 **`811d5b6`** ; la section 13 décrit l’harmonisation suivante.
 Base : BactoMate **2.9.5**, commit **`2dfd181`**.
 Branche active : **BactoMate_Custom_New-Analyses**.
@@ -411,3 +411,21 @@ Validation du 26 novembre : **11 réussis sous Windows et 11 sous Linux**, avec 
 Dans Segmentation, **Use GPU** est décoché par défaut sous Windows, y compris
 après Reset dans la section ou l’aperçu. L’activation manuelle et les choix
 explicites sauvegardés restent possibles. Les défauts macOS/Linux ne changent pas.
+
+## 19. Moteur de segmentation et installation — 1er janvier 2027
+
+**Sous Windows, il faut réinstaller, puis refaire les segmentations issues d’une
+installation touchée.** omnipose 1.1.4 (2026) et cellpose-omni 0.9.1 (2023) écrivent dans
+le même dossier `cellpose_omni` ; le dernier installé l’emporte, sans que les numéros de
+version le montrent. Avec les commandes de l’ancien installateur Windows, les fichiers de
+2023 restaient actifs : 0 à 4 bactéries trouvées sur 9 dessinées selon le diamètre, contre
+9 sur 9 avec les fichiers de 2026.
+
+Les installateurs imposent maintenant les bons fichiers et comptent ces 9 bactéries.
+BactoMate refuse de segmenter avec l’ancien moteur. Toutes les dépendances sont
+verrouillées dans `setup/locks/`, le premier lancement ne télécharge plus les images
+d’exemple d’Omnipose, et l’installation vérifie l’import microscope, Spotiflow, le tracking
+ILP, Cellpose-SAM et U-Net. Les dossiers avec parenthèses ou apostrophes sont acceptés ;
+un chemin Windows trop long est signalé avant le téléchargement. **Help → About** affiche
+le commit custom. Détails : [notes de version](docs/RELEASE_NOTES.md) ;
+suite : [feuille de route](docs/ROADMAP.md).

@@ -48,7 +48,10 @@ the installer after moving/replacing the project. See [setup](setup/README.md).
 
 ### Windows
 
-Use 64-bit Python 3.11 and a user-writable folder. In Command Prompt:
+Use 64-bit Python 3.11 and a short, user-writable folder such as `C:\BactoMate`.
+**Installations made before January 2027 must be redone:** they could contain an old
+segmentation engine that misses most bacteria ([details](docs/RELEASE_NOTES.md)).
+In Command Prompt:
 
 ```bat
 setup\windows\install.bat

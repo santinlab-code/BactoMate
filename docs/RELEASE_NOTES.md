@@ -1,12 +1,52 @@
 # BactoMate Custom — release and development notes
 
-Documentation updated **26 November 2026**, extending the November 1
+Documentation updated **1 January 2027**, extending the November 1
 code reference **`811d5b6`**.
 Active custom branch: **BactoMate_Custom_New-Analyses**.
 The package still reports upstream version 2.9.5; custom milestones below are Git
 commits, not newly assigned upstream release numbers. These notes consolidate
 the custom history; [the change summary](../MODIFICATIONS_BACTOMATE_EN.md) defines
 current behavior and [the manual](BACTOMATE_USER_MANUAL.md) describes its use.
+
+## 1 January 2027 — correct segmentation engine and reproducible installation
+
+**Windows users must reinstall, then redo segmentations made with an affected installation.**
+
+Two packages, omnipose 1.1.4 (2026) and cellpose-omni 0.9.1 (2023), install files in the
+same `cellpose_omni` folder; the last one written wins, and package versions look identical.
+On a Windows CI computer, the previous installer's commands left the 2023 files: 0 to 4 of
+nine drawn bacteria were found depending on the diameter, automatic diameter failed, and
+in a Linux reproduction with the same files the affinity model did not load. With the
+2026 files, all nine are found. An environment where the 2026 files were written last is not
+affected.
+The installers now always write the omnipose 1.1.4 files last. The installation check
+segments nine drawn bacteria and requires nine masks. An environment with the old engine
+refuses to segment and asks for a reinstallation instead of returning wrong masks.
+
+To check an existing installation: `check_environment --segmentation-only` (see the
+[Mac/Windows guide](MAC_WINDOWS_REPRODUCIBILITY.md)) reports an outdated engine.
+
+Installation and startup:
+
+- Every dependency version is locked in `setup/locks/`. New releases had broken fresh
+  installations: microscopy import (xsdata 27.1) on both systems; Spotiflow, Trackastra
+  SAM2 features and ILP tracking with the Windows resolver.
+- The first launch no longer downloads Omnipose's sample images, which could crash or block
+  it on an offline or filtered computer.
+- The installers finish by testing microscopy import, Spotiflow, ILP tracking, Cellpose-SAM
+  and U-Net, and report any feature that does not work.
+- Windows: folders containing parentheses or apostrophes are supported; paths that exceed
+  Windows' length limit are reported before the download.
+- macOS: Intel Macs and Python under Rosetta get an explicit message. They were already
+  unsupported, since PyTorch 2.11 has no Intel Mac build.
+- **Help → About**, `--version` and the log show the custom commit and its date.
+- Cellpose stays on 4.2.1.1; see the [roadmap](ROADMAP.md) for Cellpose 4.3.
+
+Validation: the real Windows installer, its launcher, all optional features and the full
+test suite pass on Windows with its native display, from a folder containing a space and
+parentheses ([workflow](https://github.com/santinlab-code/BactoMate/actions/workflows/custom-install.yml)).
+The macOS installer script and the full suite pass on Linux. See the workflow for the
+macOS result. No NVIDIA GPU, real ND2 file or physical laboratory computer was tested.
 
 ## 26 November 2026 — Windows segmentation defaults to CPU
 

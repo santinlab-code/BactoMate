@@ -1,6 +1,6 @@
 # Compare segmentation on macOS and Windows
 
-Updated **3 November 2026** on **BactoMate_Custom_New-Analyses**.
+Updated **1 January 2027** on **BactoMate_Custom_New-Analyses**.
 [Setup](../setup/README.md) · [Manual](BACTOMATE_USER_MANUAL.md)
 
 ## What the update harmonizes
@@ -40,11 +40,14 @@ The requirements and installer verification use these versions on both platforms
 | opencv-python-headless / ncolor | 4.11.0.86 / 1.5.3 |
 | tifffile / nd2 | 2026.3.3 / 0.12.0 |
 
+Identical version numbers are not enough: omnipose 1.1.4 and cellpose-omni 0.9.1 both
+install the `cellpose_omni` folder, and the older files miss most bacteria. The installers
+write the omnipose files last and the baseline check reports an outdated engine.
+
 CPU/CUDA build suffixes can differ while matching the same PyTorch release.
 The Windows and optional CUDA installers preserve the exact torch/vision/audio
 release pins. DBSCAN 0.0.12 wheels are available for Windows x64, macOS Intel/ARM
-and Linux. These are a shared segmentation baseline, not a lock of every optional
-Training, Tracking or Post-processing dependency.
+and Linux. Every other dependency is also locked, in `setup/locks/`.
 
 ## Update an existing installation
 
@@ -72,9 +75,8 @@ its backup after successful validation. Keep microscopy data separate from sourc
 replacement and use the newly generated launcher, not a shortcut to an old folder.
 
 Both installers check the installed baseline and run an actual small CPU
-segmentation with diameters 30 and 33 before accepting success. This tests loading,
-inference, fractional rescaling and output shape; it is not a scientific test of
-cell accuracy. Windows writes the baseline, smoke result and pip freeze to
+segmentation with diameters 30 and 33 before accepting success. It must find the nine
+drawn bacteria. This is not a scientific test of accuracy on real images. Windows writes the baseline, smoke result and pip freeze to
 `Logs/install_last.log`. macOS records the installation transcript in
 `Logs/install.log`. Runtime version mismatches are also reported at startup.
 

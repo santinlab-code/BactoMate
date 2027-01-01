@@ -19,6 +19,10 @@ Windows (64-bit Python 3.11, Command Prompt in the project folder):
   setup\windows\install.bat
   launch_windows.bat
 
+On Windows use a short folder path, for example C:\BactoMate.
+If you installed BactoMate on Windows before January 2027, install this version
+again and redo your segmentations (see docs/RELEASE_NOTES.md).
+
 Create the venv at its final path. Recreate it after moving or replacing the
 project; do not copy the old venv into a new ZIP folder.
 

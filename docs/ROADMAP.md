@@ -1,0 +1,46 @@
+# BactoMate Custom — roadmap
+
+Updated **1 January 2027**. Items are ordered by expected benefit, not by date.
+What is already delivered is in the [release notes](RELEASE_NOTES.md).
+
+## To decide
+
+| Topic | Current state | Options and trade-offs |
+| --- | --- | --- |
+| CPU speed on Windows | Segmentation uses one CPU thread, chosen in November while investigating a stall on one Windows PC. With the correct engine, a synthetic 1024² image took 15.0 s with one thread and 5.5 s with four (Linux), with identical masks. | Use several threads by default (faster, but the original stall must be retested on that PC), add an opt-in setting (safest), or keep one thread. |
+| Cellpose 4.3 | See below. | Stay on 4.2 (current choice) or offer `cpsam_v2` as an additional model. |
+| Model files from other people | Some paths open `.pth` files with `weights_only=False`, which can run code contained in the file. Only open models from people you trust. | Restrict loading to weights. Very old or unusual custom checkpoints could stop loading. |
+
+## Cellpose 4
+
+The article *Cellpose4: improved generalization for biological segmentation*
+(Pachitariu, Rariden and Stringer, Nature Methods, 22 December 2026,
+[10.1038/s41592-026-03283-8](https://doi.org/10.1038/s41592-026-03283-8)) describes
+models based on Segment Anything (Cellpose-SAM) and DINOv3.
+
+- BactoMate already includes Cellpose 4: version **4.2.1.1**, with the `cpsam` model
+  (menu entry Cellpose-SAM). Omnipose remains the bacterial reference.
+- Not included: `cpsam_v2` (fewer spurious masks in low-contrast regions, according to
+  its authors) and the DINOv3 models `cpdino`/`cpdino-vitb`, which need an extra package
+  installed from GitHub. Cellpose training data are licensed CC-BY-NC.
+- Cellpose **4.3**, released the same day, changes mask reconstruction and normalization
+  code. The version is therefore locked below 4.3, so that results do not change silently.
+- Before adding a model: compare it with Omnipose and `cpsam` on annotated images of our
+  own bacteria, on macOS and Windows.
+
+## Next
+
+1. **Ready-to-run Windows ZIP and macOS DMG** built from this branch, so that testers need
+   neither Python nor a 10–30 minute installation. Build scripts exist; the bundles must be
+   built, tested on clean computers and kept under GitHub's 2 GB limit per file.
+2. **Test on real computers:** Windows with and without an NVIDIA GPU, macOS on Apple
+   Silicon, with real ND2 files. CI has no GPU and uses drawn bacteria.
+3. **Feedback channel:** GitHub Issues are disabled on this repository
+   (Settings → General → Features → Issues). Ask testers for the build shown in Help → About.
+
+## Later
+
+- Reject `.pth` files that do not match the selected Omnipose network with an explicit error.
+- Split the largest interface files (Segmentation is about 6,000 lines) to make changes safer.
+- Update the dependency locks deliberately (`setup/locks/update_locks.sh`), a few times a
+  year, with the full tests on both systems.

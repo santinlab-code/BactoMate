@@ -12,6 +12,7 @@ Only the testing guide and consolidated change summary also have French editions
 | [Project README](../README.md) | Correct branch, ZIP/clone and first launch |
 | [Setup](../setup/README.md) | Python 3.11, macOS/Windows, venv updates and repairs |
 | [Windows installation](INSTALL_AND_LAUNCH_windows.md) | Windows prerequisites and dependency troubleshooting |
+| [Roadmap](ROADMAP.md) | What remains, pending decisions and Cellpose 4 status |
 | [Testing guide (EN)](../GUIDE_TEST_BACTOMATE_EN.md) / [(FR)](../GUIDE_TEST_BACTOMATE_FR.md) | Test a new installation on your own images |
 
 ## Use the application
