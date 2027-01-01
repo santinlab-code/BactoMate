@@ -8,6 +8,7 @@ What is already delivered is in the [release notes](RELEASE_NOTES.md).
 | Topic | Current state | Options and trade-offs |
 | --- | --- | --- |
 | CPU speed on Windows | Segmentation uses one CPU thread, chosen in November while investigating a stall on one Windows PC. With the correct engine, a synthetic 1024² image took 15.0 s with one thread and 5.5 s with four (Linux), with identical masks. | Use several threads by default (faster, but the original stall must be retested on that PC), add an opt-in setting (safest), or keep one thread. |
+| **Use GPU** ignored with Omnipose | omnipose 1.1.4 swaps two arguments (`cellpose_omni/models.py`, `assign_device(self.torch, gpu)`), so a working GPU is used even when the box is unticked. | Pass the device explicitly from BactoMate. Unticking the box would then really use the CPU, which is slower, notably on Macs. |
 | Cellpose 4.3 | See below. | Stay on 4.2 (current choice) or offer `cpsam_v2` as an additional model. |
 | Model files from other people | Some paths open `.pth` files with `weights_only=False`, which can run code contained in the file. Only open models from people you trust. | Restrict loading to weights. Very old or unusual custom checkpoints could stop loading. |
 
