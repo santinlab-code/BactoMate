@@ -19,6 +19,7 @@ PUBLIC_SKIP_DIR_NAMES: frozenset[str] = frozenset(
         "BactoMate.app",
         "dist",
         "venv.old",
+        "venv.previous",
         "Logs",
         "paper_data",
     }
@@ -51,7 +52,7 @@ def should_skip_public_tree_entry(name: str, *, is_dir: bool) -> bool:
         return True
     if name == ".DS_Store":
         return True
-    if is_dir and name in PUBLIC_SKIP_DIR_NAMES:
+    if is_dir and (name in PUBLIC_SKIP_DIR_NAMES or name.startswith("venv.deleting.")):
         return True
     return False
 

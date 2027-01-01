@@ -6,7 +6,7 @@ set "WIN_DIR=%~dp0"
 pushd "%WIN_DIR%..\.."
 if errorlevel 1 (
     echo [ERROR] Could not resolve the BactoMate project root from:
-    echo   %WIN_DIR%
+    echo   "%WIN_DIR%"
     echo Extract the full ZIP and run setup\windows\install.bat or install_windows.bat at the project root.
     pause
     exit /b 1
@@ -16,8 +16,8 @@ popd
 cd /d "%ROOT%"
 if not exist "%ROOT%\requirements.txt" (
     echo [ERROR] requirements.txt not found in the project root.
-    echo Expected root: %ROOT%
-    echo Setup script: %WIN_DIR%
+    echo Expected root: "%ROOT%"
+    echo Setup script: "%WIN_DIR%"
     echo.
     echo Extract the full GitHub ZIP ^(folder must contain main.py, requirements.txt, setup\^).
     pause
@@ -28,7 +28,7 @@ echo.%ROOT%| findstr /i /c:"\Program Files" /c:"\Program Files (x86)" /c:"\Windo
 if not errorlevel 1 (
     echo [ERROR] Do not install under Program Files or Windows.
     echo Use a user-writable folder, e.g. C:\Users\%USERNAME%\BactoMate
-    echo Current: %ROOT%
+    echo Current: "%ROOT%"
     pause
     exit /b 1
 )
@@ -40,16 +40,16 @@ echo ROOT=%ROOT%>> "%INSTALL_LOG%"
 
 :: ZIP downloads are often marked "blocked" outside Desktop; unblock scripts before pip/venv.
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "Get-ChildItem -LiteralPath '%ROOT%' -Recurse -Include *.bat,*.cmd,*.ps1,*.py -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue" ^
+  "Get-ChildItem -LiteralPath $env:ROOT -Recurse -Include *.bat,*.cmd,*.ps1,*.py -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue" ^
   >nul 2>&1
 
 set "WRITE_TEST=%ROOT%\Logs\.install_write_test"
 echo test>"%WRITE_TEST%" 2>nul
 if not exist "%WRITE_TEST%" (
     echo [ERROR] Cannot write to the install folder:
-    echo   %ROOT%
+    echo   "%ROOT%"
     echo Choose a folder you own ^(Documents, D:\LabTools, etc.^), not Program Files or a read-only share.
-    echo Log: %INSTALL_LOG%
+    echo Log: "%INSTALL_LOG%"
     pause
     exit /b 1
 )
@@ -65,7 +65,7 @@ echo ========== BactoMate Windows Install ==========
 echo Project root: %ROOT%
 echo.
 
-:: Step 1: Python 3.11 x64 (python.org / py launcher only — no generic python fallback)
+:: Step 1: Python 3.11 x64 (python.org / py launcher only - no generic python fallback)
 echo [Step 1/8] Verifying Python 3.11 ^(64-bit, non-Conda^)...
 set "HOST_PY="
 set "HOST_PY_ERR=%TEMP%\bactomate_host_py_err_%RANDOM%.txt"
@@ -95,6 +95,11 @@ if not exist "!HOST_PY!" (
     exit /b 1
 )
 echo   Using host Python: !HOST_PY!
+"!HOST_PY!" "%WIN_DIR%check_install_path.py" "%ROOT%"
+if errorlevel 1 (
+    pause
+    exit /b 1
+)
 echo.
 
 :: Step 2: venv
@@ -102,7 +107,10 @@ echo [Step 2/8] Creating virtual environment...
 set "PYEXE=%ROOT%\venv\Scripts\python.exe"
 set "PIPEXE=%ROOT%\venv\Scripts\pip.exe"
 if exist "%ROOT%\venv.previous" (
-    echo [BREAK] venv.previous already exists. Keep or rename that backup before reinstalling.
+    echo [BREAK] A backup folder named venv.previous already exists in:
+    echo   "%ROOT%"
+    echo   It is the environment saved by an earlier run of this installer.
+    echo   Delete or rename that folder, then run the installer again.
     pause
     exit /b 1
 )
@@ -125,7 +133,7 @@ if not exist "%PYEXE%" (
     )
 )
 if not exist "%PYEXE%" (
-    echo [BREAK] venv python not found at %PYEXE%
+    echo [BREAK] venv python not found at "%PYEXE%"
     pause
     exit /b 1
 )
@@ -142,24 +150,13 @@ if errorlevel 1 (
 )
 echo.
 
-:: Step 4: dbscan prebuilt wheel (omnipose dep; 1.0.0 is sdist-only on Windows)
-echo [Step 4/8] Installing dbscan 0.0.12 ^(prebuilt Windows wheel^)...
-"%PYEXE%" -m pip install "dbscan==0.0.12" --only-binary dbscan
+:: Steps 4-5: every dependency, at the exact versions in setup\locks\windows.txt
+echo [Steps 4-5/8] Installing locked dependencies ^(this may take 10-30 minutes^)...
+"%PYEXE%" "%ROOT%\setup\install_dependencies.py"
 if errorlevel 1 (
-    echo [BREAK] dbscan prebuilt wheel install failed.
-    echo   See docs/INSTALL_AND_LAUNCH_windows.md - Troubleshooting: Microsoft Visual C++ 14 / Failed building wheel for dbscan
-    pause
-    exit /b 1
-)
-echo.
-
-:: Step 5: requirements
-echo [Step 5/8] Installing dependencies ^(this may take several minutes^)...
-"%PYEXE%" -m pip install --use-deprecated=legacy-resolver -r requirements.txt -c "%WIN_DIR%constraints.txt"
-if errorlevel 1 (
-    echo [BREAK] pip install -r requirements.txt failed.
-    echo   Fix: "%PYEXE%" -m pip install --use-deprecated=legacy-resolver -r requirements.txt -c setup\windows\constraints.txt
-    echo   If you see resolution errors, check docs/INSTALL_AND_LAUNCH_windows.md
+    echo [BREAK] Dependency installation failed. Check the internet connection and free disk space, then retry:
+    echo   "%PYEXE%" setup\install_dependencies.py
+    echo   Troubleshooting: docs/INSTALL_AND_LAUNCH_windows.md
     pause
     exit /b 1
 )
@@ -291,6 +288,12 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
+echo   Checking import, foci, tracking and Cellpose features...
+"%PYEXE%" -m bactomate.scripts.check_environment --features
+if errorlevel 1 (
+    echo [WARNING] BactoMate will start, but the features marked FAIL above will not work.
+    echo   Please send this window's text and the install log to the maintainer.
+)
 "%PYEXE%" -m pip freeze >> "%INSTALL_LOG%" 2>&1
 echo   Smoke test OK.
 echo.
@@ -299,18 +302,18 @@ echo.
 echo [Step 8/8] Creating launch_windows.bat and BactoMate.lnk...
 copy /y "%WIN_DIR%launch_strict.bat" "%ROOT%\launch_windows.bat" >nul
 if exist "%ROOT%\launch_windows.bat" (
-    echo   Created: %ROOT%\launch_windows.bat ^(strict venv-only launcher^)
+    echo   Created: "%ROOT%\launch_windows.bat" ^(strict venv-only launcher^)
 ) else (
     echo [WARNING] Could not write launch_windows.bat.
 )
 "%PYEXE%" "%WIN_DIR%create_launcher_assets.py"
 if exist "%ROOT%\BactoMate.lnk" (
-    echo   Created: %ROOT%\BactoMate.lnk ^(BactoMate logo - use this to launch^)
+    echo   Created: "%ROOT%\BactoMate.lnk" ^(BactoMate logo - use this to launch^)
 ) else (
     echo [WARNING] Could not create BactoMate.lnk shortcut. Use launch_windows.bat to start.
 )
 if exist "%USERPROFILE%\Desktop\BactoMate.lnk" (
-    echo   Created desktop shortcut: %USERPROFILE%\Desktop\BactoMate.lnk
+    echo   Created desktop shortcut: "%USERPROFILE%\Desktop\BactoMate.lnk"
 ) else (
     echo [INFO] Desktop shortcut not created ^(Desktop folder may be redirected^).
 )

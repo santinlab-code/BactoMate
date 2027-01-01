@@ -1,0 +1,108 @@
+name: Real installers (Windows and macOS)
+
+# Runs the same installers as users, from a copy of the source without Git,
+# in a folder whose name contains a space and parentheses, then the full test suite.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [BactoMate_Custom_New-Analyses]
+    paths-ignore:
+      - 'docs/**'
+      - 'img/**'
+      - '**/*.md'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: custom-install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows installer and full tests
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract the source as a user would
+        shell: bash
+        run: |
+          git archive --format=zip -o "$RUNNER_TEMP/source.zip" HEAD
+          mkdir -p "/c/Bacto Mate (1)"
+          unzip -q "$RUNNER_TEMP/source.zip" -d "/c/Bacto Mate (1)"
+      - name: Make Python 3.11 visible to the py launcher
+        shell: pwsh
+        run: |
+          $found = & py -3.11 -c "import sys; print(sys.executable)" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            $python = (Get-Command python).Source
+            $key = 'HKCU:\Software\Python\PythonCore\3.11\InstallPath'
+            New-Item -Path $key -Force | Out-Null
+            Set-Item -Path $key -Value (Split-Path $python)
+            New-ItemProperty -Path $key -Name ExecutablePath -Value $python -Force | Out-Null
+          }
+          py -3.11 -c "import sys; print(sys.executable)"
+          exit $LASTEXITCODE
+      - name: Run install_windows.bat
+        shell: cmd
+        working-directory: 'C:\Bacto Mate (1)'
+        run: call install_windows.bat < nul
+      - name: Optional features must all work
+        shell: cmd
+        working-directory: 'C:\Bacto Mate (1)'
+        run: venv\Scripts\python.exe -m bactomate.scripts.check_environment --features
+      - name: Launcher starts the installed application
+        shell: cmd
+        working-directory: 'C:\Bacto Mate (1)'
+        run: |
+          call launch_windows.bat --version < nul
+          if errorlevel 1 exit /b 1
+          call launch_windows.bat --smoke-test < nul
+      - name: Full tests (headless Qt)
+        shell: cmd
+        working-directory: 'C:\Bacto Mate (1)'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          venv\Scripts\python.exe -m pip install pytest
+          venv\Scripts\python.exe -m pytest tests/ -q --tb=short
+      - name: Show the install log
+        if: failure()
+        shell: cmd
+        run: type "C:\Bacto Mate (1)\Logs\install_last.log"
+
+  macos:
+    name: macOS installer and full tests
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract the source as a user would
+        run: |
+          git archive --format=zip -o "$RUNNER_TEMP/source.zip" HEAD
+          mkdir "$HOME/Bacto Mate (1)"
+          unzip -q "$RUNNER_TEMP/source.zip" -d "$HOME/Bacto Mate (1)"
+      - name: Run install.sh
+        run: |
+          cd "$HOME/Bacto Mate (1)"
+          ./setup/macos/install.sh </dev/null
+      - name: Optional features must all work
+        run: |
+          cd "$HOME/Bacto Mate (1)"
+          venv/bin/python -m bactomate.scripts.check_environment --features
+      - name: Full tests (headless Qt)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          cd "$HOME/Bacto Mate (1)"
+          venv/bin/python -m pip install pytest
+          venv/bin/python -m pytest tests/ -q --tb=short

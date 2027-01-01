@@ -345,6 +345,31 @@ def patch_cellpose_omni_dynamics_niter_none() -> bool:
     return True
 
 
+def patch_cellpose_omni_gui_sample_download() -> bool:
+    """Stop `import cellpose_omni` from downloading the standalone GUI's sample images.
+
+    BactoMate blocks that GUI itself; this also covers `python -m omnipose` (training),
+    which does not import bactomate and would otherwise need GitHub access to start.
+    """
+    gui_file = _find_in_syspath("cellpose_omni/gui/__init__.py")
+    if not gui_file:
+        print("  WARNING: Could not find cellpose_omni/gui/__init__.py")
+        return False
+    content = gui_file.read_text(encoding=_TEXT_ENCODING)
+    marker = "# BactoMate: no sample download at import"
+    if marker in content:
+        print("  ✓ cellpose_omni gui sample download already disabled")
+        return True
+    old = "    if not path.is_file():\n        download_url_to_file("
+    if content.count(old) != 1:
+        print("  WARNING: Could not find the sample download in cellpose_omni/gui/__init__.py")
+        return False
+    content = content.replace(old, f"    if False:  {marker}\n        download_url_to_file(")
+    gui_file.write_text(content, encoding=_TEXT_ENCODING)
+    print("  ✓ Patched cellpose_omni gui (no sample download at import)")
+    return True
+
+
 def patch_cellpose_omni_resnet_load_checkpoint() -> bool:
     """Patch resnet_torch load_model to accept checkpoints with 'state_dict' + nchan/nclasses (BactoMate-trained)."""
     resnet_file = _find_in_syspath("cellpose_omni/resnet_torch.py")
@@ -1492,6 +1517,7 @@ PATCH_LIST = [
     ("dynamics", "cellpose_omni dynamics: steps2D tr", patch_cellpose_omni_dynamics),
     ("dynamics_niter_none", "cellpose_omni dynamics: niter=None default to 200", patch_cellpose_omni_dynamics_niter_none),
     ("dynamics_mps_float32", "cellpose_omni dynamics: float32 on Apple MPS (no float64)", patch_cellpose_omni_dynamics_mps_float32),
+    ("gui_sample_download", "cellpose_omni gui: no sample download at import", patch_cellpose_omni_gui_sample_download),
     ("resnet_load", "cellpose_omni resnet_torch: load checkpoint unwrap", patch_cellpose_omni_resnet_load_checkpoint),
     ("omnipose_gpu_mps", "omnipose gpu: MPS (Apple Silicon) detection + log GPU exception", patch_omnipose_gpu_mps),
     ("omnipose_gpu_empty_except", "[DEBUG] omnipose gpu: fix empty except SyntaxError only", patch_omnipose_gpu_empty_except),

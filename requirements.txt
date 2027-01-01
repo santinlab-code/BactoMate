@@ -1,8 +1,8 @@
 # BactoMate dependencies (stricter constraints to speed up pip resolver)
 # - If pip says "Requirement already satisfied" for everything, your env is fine.
 #   For Zeiss CZI support only run:  pip install aicspylibczi
-# - If you get "resolution-too-deep" on a fresh install, try:
-#   pip install --use-deprecated=legacy-resolver -r requirements.txt
+# - Exact versions are locked per platform in setup/locks/. Install with the platform installer,
+#   or: python setup/install_dependencies.py   (never use pip's legacy resolver: it ignores conflicts).
 #
 # Python 3.12 / Apple Silicon (anticipate install pain):
 # - Upgrade pip first:  python -m pip install -U pip
@@ -26,7 +26,8 @@ cellpose-omni==0.9.1
 ncolor==1.5.3
 
 # Cellpose-SAM (Omnipose tab → model "Cellpose-SAM")
-cellpose>=2.0.0
+# Exact version comes from setup/locks/. 4.3 (22 Dec 2026) changes mask reconstruction: validate before upgrading.
+cellpose>=4.2.1,<4.3
 
 # Image processing (upper bounds reduce resolver backtracking)
 numpy==1.26.4  # Shared segmentation baseline; TensorFlow requires NumPy <2
@@ -80,6 +81,7 @@ pytest>=7.0.0,<9.0.0
 # NVIDIA CUDA: after install, run setup/install_cuda_pytorch.sh (replaces CPU/MPS wheels).
 torch==2.11.0
 torchvision==0.26.0
+torchaudio==2.11.0  # required by the matched PyTorch/CUDA stack check in the Windows installer
 
 # Cell tracking (zarr 3.x required by trackastra; bioio-ome-tiff 1.2+ is compatible)
 # [etultra]: trackastra_pretrained_feats for general_2d_w_SAM2_features model
@@ -99,7 +101,7 @@ spotiflow>=0.6.0,<1.0.0
 # overlap that also satisfies tensorflow (<2.17 needs protobuf<5 and tensorboard<2.17).
 # Too-new wandb (0.28+) wants protobuf>=5 and breaks U-Net; too-old wandb + protobuf 7
 # breaks Spotiflow with: cannot import name 'Imports' from 'wandb.proto.wandb_telemetry_pb2'
-# Keep in sync with setup/windows/constraints.txt and ensure_spotiflow_deps.py.
+# Keep in sync with setup/locks/ and ensure_spotiflow_deps.py.
 wandb>=0.22.0,!=0.23.1,<0.28.0
 protobuf>=4.25.0,<5.0.0
 tensorboard>=2.12.0,<2.17.0

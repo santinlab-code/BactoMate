@@ -11,6 +11,7 @@ Kept compatible with old interpreters (3.8+) because the installer runs this
 against whatever python3 is on PATH before it knows the version is acceptable.
 """
 import os
+import platform
 import sys
 from typing import Optional, Tuple
 
@@ -44,6 +45,17 @@ def check_python(
     return None
 
 
+def check_machine(system: str, machine: str) -> Optional[str]:
+    """PyTorch and TensorFlow no longer publish builds for Intel Macs at BactoMate's versions."""
+    if system == "Darwin" and machine != "arm64":
+        return (
+            f"An Apple Silicon Mac (M1 or later) is required (this Python runs as {machine}).\n"
+            "  PyTorch 2.11 has no Intel Mac build. On an Apple Silicon Mac, this means the Python\n"
+            "  or Terminal runs under Rosetta: use the python.org 3.11 installer and a normal Terminal."
+        )
+    return None
+
+
 def _is_conda(executable: str, prefix: str) -> bool:
     lowered = (executable.lower(), prefix.lower())
     if any(marker in path for path in lowered for marker in CONDA_MARKERS):
@@ -65,6 +77,11 @@ def main() -> None:
         if error is not None:
             print(error, file=sys.stderr)
             raise SystemExit(1)
+
+    error = check_machine(platform.system(), platform.machine())
+    if error is not None:
+        print(error, file=sys.stderr)
+        raise SystemExit(1)
 
     print(executable)
 

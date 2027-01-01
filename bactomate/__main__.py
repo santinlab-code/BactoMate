@@ -33,7 +33,8 @@ def run() -> None:
     # --version / --smoke-test: exit before loading full GUI (used by CI / packaged app)
     if len(sys.argv) >= 2 and sys.argv[1] in ("--version", "-v"):
         from bactomate import __version__
-        print(f"BactoMate {__version__}")
+        from bactomate.build_info import build_id
+        print(f"BactoMate {__version__} (custom build {build_id()})")
         sys.exit(0)
     if len(sys.argv) >= 2 and sys.argv[1] == "--smoke-test":
         try:
@@ -71,7 +72,19 @@ def run() -> None:
             sys.exit(1)
 
     # Patches (Qt paths, omnipose/cellpose_omni affinity load) must run before PyQt6
-    import bactomate.gui.patches  # noqa: F401
+    try:
+        import bactomate.gui.patches  # noqa: F401
+    except BaseException:
+        # Logging is not configured yet; without this, a broken install leaves no trace.
+        details = traceback.format_exc()
+        try:
+            from bactomate.gui.constants import LOGS_DIR
+            from bactomate.gui.log_config import setup_logging, write_crash_log
+            setup_logging(logs_dir=LOGS_DIR)
+            write_crash_log("Fatal startup error:\n" + details)
+        except Exception:
+            pass
+        raise
 
     # Apply MPS (Apple Silicon) patches to site-packages when running from source, so the batch
     # subprocess (same Python env) loads patched omnipose/cellpose_omni and uses "mps" not "mps:True".
@@ -117,7 +130,9 @@ def run() -> None:
     try:
         log = get_logger()
         _mark(log, "logging_ready")
-        log.info("Starting BactoMate")
+        from bactomate import __version__
+        from bactomate.build_info import build_id
+        log.info("Starting BactoMate %s (custom build %s)", __version__, build_id())
         from bactomate.modules.segmentation_runtime import environment_snapshot, baseline_issues
         import json
         log.info('[segmentation environment] ' + json.dumps(environment_snapshot(), sort_keys=True))

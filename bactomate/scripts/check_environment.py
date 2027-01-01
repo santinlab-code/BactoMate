@@ -63,8 +63,10 @@ def check_environment() -> str:
         try:
             __import__(module)
             lines.append(f"  OK   {label}")
-        except ImportError:
-            lines.append(f"  ---  {label} (optional, not installed)")
+        except ImportError as e:
+            lines.append(f"  ---  {label} (optional, not available: {e})")
+        except Exception as e:
+            lines.append(f"  FAIL {label}: {type(e).__name__}: {e}")
 
     # BioIO plugins (optional; report which formats are available)
     try:
@@ -100,8 +102,73 @@ def check_environment() -> str:
     return "\n".join(lines)
 
 
+def _check_microscopy_import() -> None:
+    import bioio  # noqa: F401
+    import bioio_czi, bioio_lif, bioio_nd2, bioio_ome_tiff  # noqa: F401, E401
+
+
+def _check_spotiflow() -> None:
+    from spotiflow.model import Spotiflow  # noqa: F401
+
+
+def _check_ilp_tracking() -> None:
+    """Solve two cells over three frames: importing motile does not reveal an API mismatch."""
+    import networkx as nx
+    from trackastra.tracking import ilp
+    graph = nx.DiGraph()
+    for t in range(3):
+        for cell in range(2):
+            graph.add_node(2 * t + cell, time=t, label=cell + 1, coords=(10. * cell, float(t)), weight=.9)
+    for t in range(2):
+        for a in range(2):
+            for b in range(2):
+                graph.add_edge(2 * t + a, 2 * (t + 1) + b, weight=.9 if a == b else .1)
+    edges = ilp.track_ilp(graph, ilp_config='gt').number_of_edges()
+    if edges != 4:
+        raise RuntimeError(f'expected 4 links, got {edges}')
+
+
+def _check_trackastra_sam2() -> None:
+    import trackastra_pretrained_feats  # noqa: F401
+
+
+def _check_cellpose_sam() -> None:
+    from cellpose.models import CellposeModel  # noqa: F401
+
+
+def _check_unet() -> None:
+    import tensorflow  # noqa: F401
+
+
+FEATURE_CHECKS = (
+    ('Microscopy import (BioIO: ND2, CZI, LIF, OME-TIFF)', _check_microscopy_import),
+    ('Spotiflow foci detection', _check_spotiflow),
+    ('Trackastra ILP tracking', _check_ilp_tracking),
+    ('Trackastra SAM2 features', _check_trackastra_sam2),
+    ('Cellpose-SAM segmentation', _check_cellpose_sam),
+    ('U-Net (TensorFlow)', _check_unet),
+)
+
+
+def check_features(checks=FEATURE_CHECKS) -> bool:
+    """Exercise the features whose dependencies load only when used. No model is downloaded."""
+    ok = True
+    for label, check in checks:
+        try:
+            check()
+            print(f'  OK   {label}', flush=True)
+        except Exception as exc:
+            ok = False
+            print(f'  FAIL {label}: {type(exc).__name__}: {exc}', flush=True)
+    return ok
+
+
 def segmentation_smoke_test() -> None:
-    """Exercise the actual CPU model, including fractional rescaling, without files."""
+    """Segment nine drawn bacteria with the actual CPU model, including fractional rescaling.
+
+    Checking the cell count matters: a wrong engine returns masks of the right size that
+    miss most cells.
+    """
     from bactomate.modules.segmentation_runtime import evaluate_omnipose_plane, baseline_issues
     issues = baseline_issues()
     if issues:
@@ -111,13 +178,23 @@ def segmentation_smoke_test() -> None:
     import numpy as np
     checkpoint = ensure_builtin_in_bactomate_cache('bact_phase_omni')
     model = load_cellpose_segmentation_model(gpu=False, loader_path=checkpoint, model_type='bact_phase_omni')
-    y, x = np.indices((96, 96))
-    image = (2000 - 700 * np.exp(-((x-45)**2/16 + (y-48)**2/250))).astype(np.float32)
+    y, x = np.indices((192, 192))
+    image = np.full((192, 192), 2000.)
+    for cell in range(9):
+        dy, dx, angle = y - 32 - 64 * (cell // 3), x - 32 - 64 * (cell % 3), .5 * cell
+        along = dx * np.cos(angle) + dy * np.sin(angle)
+        across = dy * np.cos(angle) - dx * np.sin(angle)
+        distance = np.hypot(np.maximum(abs(along) - 14, 0), across)
+        image -= 1100 / (1 + np.exp((distance - 5) / .8))
+    image = image.astype(np.float32)
     for diameter in (30., 33.):
         mask = evaluate_omnipose_plane(model, image, diameter=diameter)
         if mask.shape != image.shape:
             raise RuntimeError('Segmentation smoke test changed the image dimensions.')
-    print('Segmentation smoke test OK (CPU, native shape, diameters 30 and 33).')
+        cells = np.count_nonzero(np.unique(mask))
+        if cells != 9:
+            raise RuntimeError(f'Segmentation found {cells} of 9 bacteria at diameter {diameter:g}.')
+    print('Segmentation smoke test OK (CPU, 9 of 9 bacteria at diameters 30 and 33).')
 
 
 def main() -> int:
@@ -128,6 +205,8 @@ def main() -> int:
         except Exception as exc:
             print(f'Segmentation smoke test FAILED: {exc}', file=sys.stderr)
             return 1
+    if '--features' in sys.argv:
+        return 0 if check_features() else 1
     if '--segmentation-only' in sys.argv:
         from bactomate.modules.segmentation_runtime import environment_snapshot, baseline_issues
         print(json.dumps(environment_snapshot(), indent=2))

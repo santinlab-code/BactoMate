@@ -1,0 +1,8 @@
+# Same bytes for Git clones and GitHub source ZIPs, whatever the user's Git settings.
+# Batch files are stored with CRLF (cmd.exe misreads LF-only files); shell scripts need LF.
+*.bat -text
+*.cmd -text
+*.sh text eol=lf
+omnipose_pretrained/* -text
+# GitHub writes the commit into this file when it creates the source ZIP.
+bactomate/build_info.py export-subst

@@ -150,6 +150,10 @@ def ensure_bacterial_size_fallback(model_dir: str | Path) -> Path:
             logging.getLogger('bactomate').info(f'[model sizing] prepared local neutral bacterial estimator: {destination}')
         except FileExistsError:
             pass
+        except OSError:
+            # exFAT drives and some network homes have no hard links.
+            if not destination.is_file():
+                os.replace(temporary, destination)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)

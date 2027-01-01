@@ -1425,7 +1425,8 @@ class MainWindow(QMainWindow):
             version = __version__
         except Exception:
             version = '2.8.8'
-        show_message_dialog(self, 'About BactoMate', f'BactoMate – bacteria time-lapse batch processing and analysis.\n\nVersion {version}\n\nDocumentation: Help → User manual.', kind='info')
+        from bactomate.build_info import build_id
+        show_message_dialog(self, 'About BactoMate', f'BactoMate – bacteria time-lapse batch processing and analysis.\n\nVersion {version}\nCustom build: {build_id()}\n\nDocumentation: Help → User manual.', kind='info')
 
     def _check_environment(self) -> None:
         """Run environment check and show result in a dialog and in the log."""

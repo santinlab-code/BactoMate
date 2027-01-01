@@ -151,7 +151,7 @@ def test_analyze_tab_wrapper_delegates_to_workbook(tmp_path: Path) -> None:
         if pytest_import:
             pytest_import.skip("PyQt6 or AnalyzeMasksTab not available")
         return
-    QApplication.instance() or QApplication(sys.argv)
+    app = QApplication.instance() or QApplication(sys.argv)  # noqa: F841 - keep a reference
 
     p1 = tmp_path / "alpha_analysis.xlsx"
     _write_analysis_workbook(

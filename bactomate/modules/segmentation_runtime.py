@@ -4,6 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from importlib import metadata
 import hashlib
+import importlib.util
 import json
 import logging
 from pathlib import Path
@@ -28,11 +29,31 @@ LOG = logging.getLogger('bactomate')
 _LAST_RESULT = None
 
 
+@lru_cache(maxsize=1)
+def outdated_engine_issue():
+    """Detect the 2023 segmentation engine, which package versions cannot reveal.
+
+    omnipose 1.1.4 and cellpose-omni 0.9.1 both install cellpose_omni/. When the older files
+    were written last, models load with a different network and most cells are missed.
+    """
+    spec = importlib.util.find_spec('cellpose_omni')
+    if spec is None or not spec.origin:
+        return None
+    network = Path(spec.origin).with_name('resnet_torch.py')
+    if not network.is_file() or 'dilation' in network.read_text(encoding='utf-8'):
+        return None
+    return ('The segmentation engine in this environment is outdated and gives wrong masks '
+            '(cellpose-omni 0.9.1 files replaced those of omnipose 1.1.4). '
+            'Run the BactoMate installer again to repair it.')
+
+
 def baseline_issues():
     installed = environment_snapshot()['packages']
-    return [f'{name}: installed {installed.get(name)}, expected {wanted}'
-            for name, wanted in EXPECTED.items()
-            if (installed.get(name) or '').split('+', 1)[0] != wanted]
+    issues = [f'{name}: installed {installed.get(name)}, expected {wanted}'
+              for name, wanted in EXPECTED.items()
+              if (installed.get(name) or '').split('+', 1)[0] != wanted]
+    engine = outdated_engine_issue()
+    return issues + [engine] if engine else issues
 
 
 def last_segmentation_result():
@@ -141,6 +162,9 @@ def evaluate_omnipose_plane(model, image, *, diameter=30., flow_threshold=.4,
     resample=False. Retry only that shape error with native-grid resampling.
     Never crop pixels, change the requested diameter, or fabricate empty masks.
     """
+    engine_issue = outdated_engine_issue()
+    if engine_issue:
+        raise RuntimeError(engine_issue)
     image = np.ascontiguousarray(image, dtype=np.float32)
     if image.ndim not in (2, 3) or image.size == 0 or not np.isfinite(image).all():
         raise ValueError('Segmentation needs a finite, nonempty YX or YXC image.')

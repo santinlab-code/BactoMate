@@ -19,7 +19,7 @@ import subprocess
 import sys
 from typing import Optional
 
-# Keep aligned with requirements.txt and setup/windows/constraints.txt.
+# Keep aligned with requirements.txt and setup/locks/.
 PIP_SPECS = (
     "wandb>=0.22.0,!=0.23.1,<0.28.0",
     "protobuf>=4.25.0,<5.0.0",

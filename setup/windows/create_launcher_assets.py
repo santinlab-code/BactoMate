@@ -89,6 +89,11 @@ def ensure_desktop_shortcut(root: Path, ico: Path | None) -> Path | None:
     )
 
 
+def _ps_quote(value: object) -> str:
+    """Escape text for a single-quoted PowerShell string (folders such as O'Brien)."""
+    return str(value).replace("'", "''")
+
+
 def _ensure_shortcut_powershell(
     root: Path,
     bat: Path,
@@ -101,12 +106,12 @@ def _ensure_shortcut_powershell(
 
     icon_line = ""
     if ico is not None and ico.is_file():
-        icon_line = f'$s.IconLocation = "{ico.resolve()},0"'
+        icon_line = f"$s.IconLocation = '{_ps_quote(ico.resolve())},0'"
     ps = f"""
 $w = New-Object -ComObject WScript.Shell
-$s = $w.CreateShortcut('{lnk.resolve()}')
-$s.TargetPath = '{bat.resolve()}'
-$s.WorkingDirectory = '{root.resolve()}'
+$s = $w.CreateShortcut('{_ps_quote(lnk.resolve())}')
+$s.TargetPath = '{_ps_quote(bat.resolve())}'
+$s.WorkingDirectory = '{_ps_quote(root.resolve())}'
 $s.Description = '{description}'
 $s.WindowStyle = 7
 {icon_line}

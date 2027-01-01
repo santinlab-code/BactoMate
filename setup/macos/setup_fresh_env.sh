@@ -24,7 +24,7 @@ fi
 
 VERIFY_PY="$SCRIPT_DIR/verify_python.py"
 WHEEL_ONLY_ARGS=(--only-binary numpy,scipy,scikit-image)
-WHEEL_REASON="pip could not install a wheel for numpy, scipy, or scikit-image"
+DEPS_REASON="the locked dependencies could not be installed (setup/locks/macos.txt)"
 RESTORE_CMD="rm -rf venv && mv venv.previous venv"
 
 REASON=""
@@ -158,22 +158,21 @@ VENV_PYTHON="$PROJECT_ROOT/venv/bin/python"
 # Step 6: Pin pip (matches the Windows installer)
 echo ""
 echo "Pinning pip (>=24.2,<26)..."
-REASON="could not install pip>=24.2,<26, setuptools, and wheel"
+REASON="could not install pip>=24.2,<26"
 "$VENV_PYTHON" -m pip install "pip>=24.2,<26"
-"$VENV_PYTHON" -m pip install setuptools wheel
 echo "✓ pip pinned"
 
-# Step 7: Install requirements (wheels only for the packages that compiled in lab logs)
+# Step 7: Install the exact versions in setup/locks/macos.txt (shared with Windows and CI)
 echo ""
 echo "Installing requirements from requirements.txt..."
 if [ -f "requirements.txt" ]; then
-    REASON="$WHEEL_REASON"
-    if ! "$VENV_PYTHON" -m pip install "${WHEEL_ONLY_ARGS[@]}" -r requirements.txt; then
+    REASON="$DEPS_REASON"
+    if ! "$VENV_PYTHON" setup/install_dependencies.py; then
         echo ""
-        echo "✗ A wheel was required for numpy, scipy, or scikit-image and none could be installed."
-        echo "  Source builds are not attempted (they need a compiler and fail on newer Python)."
-        echo "  Use plain Python 3.11 from https://www.python.org/downloads/ (or: brew install python@3.11),"
-        echo "  or lab users can download BactoMate.dmg from the GitHub release."
+        echo "✗ Dependency installation failed."
+        echo "  Check the internet connection and free disk space, then run this installer again."
+        echo "  Wheels are required for numpy, scipy, and scikit-image (no source builds):"
+        echo "  use plain Python 3.11 from https://www.python.org/downloads/ (or: brew install python@3.11)."
         exit 1
     fi
     echo "✓ Requirements installed"
@@ -297,6 +296,11 @@ REASON="segmentation packages differ from the shared baseline"
 python -m bactomate.scripts.check_environment --segmentation-only
 REASON="CPU segmentation smoke test failed"
 python -m bactomate.scripts.check_environment --segmentation-smoke-test
+echo "Checking import, foci, tracking and Cellpose features..."
+python -m bactomate.scripts.check_environment --features || {
+    echo "⚠ Warning: BactoMate will start, but the features marked FAIL above will not work."
+    echo "  Please send Logs/install.log to the maintainer."
+}
 python -m pip freeze
 echo "✓ Smoke test and common segmentation versions passed"
 INSTALL_OK=1
