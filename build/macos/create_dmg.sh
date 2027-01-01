@@ -36,24 +36,32 @@ ln -s /Applications "$DMG_LAYOUT/Applications"
 # Plain-language steps for people who only receive BactoMate.dmg (no repo, no Terminal required).
 DMG_README="$DMG_LAYOUT/00 - READ THIS FIRST (macOS install).txt"
 cat > "$DMG_README" << 'READMEEOF'
-BactoMate — install from this disk image (macOS)
-==============================================
+BactoMate Custom - ready-to-run version for macOS
+=================================================
 
-You only need this file (BactoMate.dmg). You do not need Python, Git, or the command line.
+Requires an Apple Silicon Mac (M1 or later) with macOS 14 or later.
+Nothing else to install: Python and every component are inside the app.
 
-1) Double-click BactoMate.dmg. A window opens with BactoMate, an Applications shortcut, this note, and "Open BactoMate.command".
+1. Drag BactoMate onto the Applications shortcut. If Finder asks, replace the older BactoMate.
 
-2) Drag the BactoMate icon onto the Applications folder (or drag BactoMate into your Applications folder in Finder).
+2. Open BactoMate from Applications. macOS blocks it the first time, because this laboratory
+   version is not registered with Apple. Close the message (do not move the app to the Trash).
 
-3) The first time you open BactoMate, macOS may say the app is "damaged" or that it cannot be verified. That wording is misleading — the download is usually fine; the Mac is blocking apps that were not purchased from the App Store. Use step 4 or 5 once; after that BactoMate opens normally.
+3. Open System Settings > Privacy & Security, scroll down to the message about BactoMate,
+   click "Open Anyway" and confirm. This is needed once per version.
 
-4) Easiest fix: double-click "Open BactoMate.command" once. It clears that block and starts BactoMate. You can run it from this window or after you copied BactoMate to Applications (the script looks in both places).
+If "Open Anyway" is not shown, or if macOS says that the app is damaged, open Terminal and
+paste this line, then open BactoMate again:
 
-5) Alternative: open Finder → Applications → Control-click (right-click) BactoMate → Open → click Open in the dialog. You only need to do this the first time.
+   xattr -cr /Applications/BactoMate.app
 
-6) If your Mac is managed by IT and nothing works, ask them to allow BactoMate or use "Open Anyway" in System Settings → Privacy & Security after you try to open the app once.
+On macOS 14 you can instead double-click "Open BactoMate.command" in this window.
+On a Mac managed by your institute, the IT service may need to allow the app.
 
-Later updates: replace BactoMate in Applications with the newer app from a new DMG, then run step 4 or 5 again if macOS blocks the new copy.
+The first start can take one or two minutes. Cellpose-SAM, Spotiflow and Trackastra download
+their model the first time you use them, so they need Internet once.
+
+To report a problem, send the version shown in Help > About and the latest BactoMate log.
 READMEEOF
 
 # Helper script: clears macOS quarantine so the app opens on fresh Macs (no Apple Developer ID needed).

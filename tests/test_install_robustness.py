@@ -156,6 +156,8 @@ def test_intel_or_rosetta_python_is_refused_on_mac_only():
     assert verify.check_machine("Darwin", "arm64") is None
     assert "Apple Silicon" in verify.check_machine("Darwin", "x86_64")
     assert verify.check_machine("Linux", "x86_64") is None
+    assert "macOS 14" in verify.check_machine("Darwin", "arm64", "13.6.1")
+    assert verify.check_machine("Darwin", "arm64", "14.0") is None
 
 
 def test_feature_check_reports_failures(capsys):

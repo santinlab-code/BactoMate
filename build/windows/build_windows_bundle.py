@@ -12,6 +12,7 @@ Optional zip: build\\windows\\create_windows_zip.bat
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -52,7 +53,7 @@ def _copy_project_tree(src: Path, dst: Path) -> None:
     for item in src.iterdir():
         if _should_skip_dir(item.name) or item.name.endswith(".pyc"):
             continue
-        if item.name == "venv":
+        if item.name == "venv" or item.name.startswith("venv.") or item.suffix == ".lnk":
             continue
         if item.is_file() and item.name in PUBLIC_DEV_ROOT_FILES:
             continue
@@ -93,6 +94,64 @@ def _copy_python_runtime(base_prefix: Path, runtime_dir: Path) -> None:
             "Tools",
         ),
     )
+
+
+# Needed only to compile extensions. The TensorFlow headers also have the longest paths,
+# which Windows Explorer cannot extract into an ordinary Downloads folder.
+_VENV_SKIP_DIRS = ("Lib/site-packages/tensorflow/include", "Lib/site-packages/torch/include", "share", "Include")
+# These install from source and would replace the bundled environment.
+_SOURCE_INSTALL_FILES = ("install_windows.bat", "setup/install_windows.bat", "setup/windows/install.bat",
+                         "INSTALL.txt", "launch_gui.sh")
+MAX_RELATIVE_PATH = 150
+
+
+def _copy_venv(venv: Path, target: Path) -> None:
+    skipped = {venv / relative for relative in _VENV_SKIP_DIRS}
+
+    def ignore(directory: str, names: list[str]) -> set[str]:
+        folder = Path(directory)
+        import_libraries = "torch" in folder.parts or "tensorflow" in folder.parts
+        return {name for name in names if folder / name in skipped
+                or (import_libraries and name.endswith((".lib", ".pdb")))}
+
+    shutil.copytree(venv, target, ignore=ignore)
+
+
+def _copy_msvc_runtime(runtime_dir: Path) -> None:
+    """Include Microsoft's redistributable C++ DLLs: a new PC may not have them installed."""
+    roots = [Path(os.environ[name]) for name in ("ProgramFiles", "ProgramFiles(x86)") if name in os.environ]
+    folders = [folder for root in roots
+               for folder in root.glob("Microsoft Visual Studio/*/*/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT")]
+    if folders:
+        crt = max(folders, key=lambda f: tuple(int(n) for n in re.findall(r"\d+", f.parents[1].name)))
+        files = [*crt.glob("*.dll"), *crt.parent.glob("Microsoft.VC*.OpenMP/vcomp140.dll")]
+    else:
+        system = Path(os.environ["SystemRoot"]) / "System32"
+        files = [f for pattern in ("msvcp140*.dll", "vcruntime140*.dll", "concrt140.dll", "vcomp140.dll")
+                 for f in system.glob(pattern)]
+    names = {f.name.lower() for f in files}
+    missing = {"msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "vcomp140.dll"} - names
+    if missing:
+        raise SystemExit(f"Error: Microsoft C++ runtime files not found: {', '.join(sorted(missing))}")
+    for file in files:
+        shutil.copy2(file, runtime_dir / file.name)
+    print(f"Included {len(files)} Microsoft C++ runtime files from {files[0].parent}")
+
+
+def _compile_bytecode(dist: Path) -> None:
+    """ZIP dates invalidate ordinary .pyc files, making the first start very slow."""
+    python = dist / "runtime" / "Python311" / "python.exe"
+    # Some packages ship templates that are not valid Python: failures there are harmless.
+    subprocess.run([str(python), "-m", "compileall", "-q", "-f", "-j", "0", "--invalidation-mode", "checked-hash",
+                    str(dist / "venv" / "Lib"), str(dist / "runtime" / "Python311" / "Lib"), str(dist / "bactomate")],
+                   stdout=subprocess.DEVNULL, check=False)
+
+
+def _check_path_lengths(dist: Path) -> None:
+    longest = max((p.relative_to(dist).as_posix() for p in dist.rglob("*")), key=len)
+    print(f"Longest path in the bundle: {len(longest)} characters ({longest})")
+    if len(longest) > MAX_RELATIVE_PATH:
+        raise SystemExit(f"Error: paths above {MAX_RELATIVE_PATH} characters cannot be extracted in usual folders.")
 
 
 def _rewrite_pyvenv_cfg(pyvenv_cfg: Path, runtime_dir: Path) -> None:
@@ -144,7 +203,10 @@ def main() -> int:
     _copy_python_runtime(base_prefix, runtime_dir)
 
     print("Copying virtual environment ...")
-    shutil.copytree(root / "venv", dist / "venv")
+    _copy_venv(root / "venv", dist / "venv")
+    _copy_msvc_runtime(runtime_dir)
+    for name in _SOURCE_INSTALL_FILES:
+        (dist / name).unlink(missing_ok=True)
 
     pyvenv_cfg = dist / "venv" / "pyvenv.cfg"
     if not pyvenv_cfg.is_file():
@@ -154,6 +216,8 @@ def main() -> int:
 
     _write_bundle_launcher(dist)
     shutil.copy2(root / "setup" / "windows" / "launch_bundle.bat", dist / "launch_windows.bat")
+    shutil.copy2(root / "build" / "windows" / "READ_ME_FIRST.txt", dist / "READ ME FIRST.txt")
+    _compile_bytecode(dist)
 
     print("Verifying bundle (--version) ...")
     subprocess.run(
@@ -165,6 +229,8 @@ def main() -> int:
         ["cmd", "/d", "/c", "launch_windows.bat", "--smoke-test"],
         cwd=dist, input="\n", text=True, check=True,
     )
+    ensure_empty_logs_dir(dist / "Logs")
+    _check_path_lengths(dist)
 
     print()
     print(f"Created: {dist}")

@@ -107,6 +107,7 @@ rsync -a \
     --exclude "docs/internal/" \
     --exclude "paper_data/" \
     --exclude "venv/" \
+    --exclude "venv.*/" \
     "$PROJECT_ROOT/" "$RESOURCES_DIR/"
 
 mkdir -p "$RESOURCES_DIR/Logs"
@@ -146,6 +147,12 @@ if [ -n "$FRAMEWORK_ROOT" ] && [ -d "$FRAMEWORK_ROOT" ]; then
         ln -sfn "Versions/Current/Resources" Resources
     )
 else
+    if [ "${BACTOMATE_ALLOW_LOCAL_PYTHON:-0}" != "1" ]; then
+        echo "Error: this venv does not use a Python.framework, so the app would only work on this Mac."
+        echo "Recreate the venv with Python 3.11 from python.org or Homebrew."
+        echo "(For a local test only: BACTOMATE_ALLOW_LOCAL_PYTHON=1)"
+        exit 1
+    fi
     echo "Warning: Python.framework not found. Bundle will only work where this venv's base Python exists."
 fi
 
@@ -333,7 +340,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>CFBundleVersion</key>
     <string>${APP_VERSION}</string>
     <key>LSMinimumSystemVersion</key>
-    <string>10.15</string>
+    <string>14.0</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSPrincipalClass</key>
@@ -350,6 +357,13 @@ fi
 if [ -f "$SCRIPT_DIR/BactoMate.icns" ]; then
     cp "$SCRIPT_DIR/BactoMate.icns" "$RESOURCES_DIR/BactoMate.icns"
 fi
+
+echo "Compiling Python files..."
+# Done before signing: files created later inside the app would invalidate its signature,
+# and macOS would then call the downloaded app "damaged".
+"$VENV_PYTHON" -m compileall -q -f -j 0 --invalidation-mode checked-hash \
+    "$RESOURCES_DIR/venv/lib" "$RESOURCES_DIR/bactomate" \
+    "$FRAMEWORKS_DIR/Python.framework/Versions/$PY_MM/lib" >/dev/null 2>&1 || true
 
 echo "Removing quarantine attributes..."
 xattr -cr "$APP_DIR" 2>/dev/null || true
@@ -369,6 +383,7 @@ if command -v codesign >/dev/null 2>&1; then
 fi
 
 echo "Verifying bundled Python..."
+export PYTHONDONTWRITEBYTECODE=1
 "$LAUNCHER_BIN" --version
 "$LAUNCHER_BIN" --smoke-test
 "$RESOURCES_DIR/venv/bin/BactoMate" --version
@@ -407,6 +422,14 @@ if [[ -f "$RELEASE_TAG_SH" ]]; then
     # shellcheck source=release_tag.sh
     source "$RELEASE_TAG_SH"
     bactomate_tag_release_artifacts "$PROJECT_ROOT" "$APP_DIR"
+fi
+
+# The checks above wrote logs inside the app: remove them and renew the outer signature.
+find "$RESOURCES_DIR/Logs" -type f ! -name .gitkeep -delete
+if command -v codesign >/dev/null 2>&1; then
+    codesign -f -s - "$APP_DIR"
+    codesign --verify --strict "$APP_DIR"
+    echo "Signature is valid (ad hoc, not notarized by Apple)."
 fi
 
 echo "Created: $APP_DIR"

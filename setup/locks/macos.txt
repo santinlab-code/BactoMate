@@ -114,7 +114,7 @@ narwhals==2.29.0
 natsort==8.4.0
 ncolor==1.5.3
 nd2==0.12.0
-networkit==11.2.2
+networkit==11.1
 networkx==3.6.1
 numba==0.68.0
 numcodecs==0.16.6
@@ -190,7 +190,6 @@ spotiflow==0.6.5
 stack-data==0.6.3
 structsvm==0.2.0
 sympy==1.14.0
-tabulate==0.10.0
 tblib==3.2.2
 tensorboard==2.16.2
 tensorboard-data-server==0.7.2

@@ -1,0 +1,266 @@
+name: Ready-to-run versions (Windows ZIP and macOS DMG)
+
+# Edit build/portable_release.txt to build a new version. Each package is tested on another
+# computer than the one that built it, then attached to a DRAFT release. Nothing is public
+# until a maintainer opens the draft on GitHub and publishes it.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [BactoMate_Custom_New-Analyses]
+    paths:
+      - 'build/portable_release.txt'
+      - '.github/workflows/portable-builds.yml'
+
+permissions:
+  contents: read
+
+env:
+  GITHUB_ASSET_MAX_BYTES: 2147000000
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install from a source ZIP, so that the commit is recorded
+        shell: pwsh
+        run: |
+          git archive --format=zip -o "$env:RUNNER_TEMP\source.zip" HEAD
+          Expand-Archive -LiteralPath "$env:RUNNER_TEMP\source.zip" -DestinationPath C:\bm
+          cd C:\bm
+          python -m venv venv
+          $steps = @(
+            @('-m', 'pip', 'install', 'pip>=24.2,<26'),
+            @('setup\install_dependencies.py'),
+            @('-m', 'pip', 'install', '-e', '.'),
+            @('setup\apply_all_patches.py'),
+            @('-m', 'bactomate.scripts.check_environment', '--segmentation-smoke-test')
+          )
+          $env:PYTHONIOENCODING = 'utf-8'
+          foreach ($step in $steps) {
+            & venv\Scripts\python.exe @step
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - name: Build the portable folder and ZIP
+        shell: pwsh
+        working-directory: C:\bm
+        run: |
+          venv\Scripts\python.exe build\windows\build_windows_bundle.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$env:ProgramFiles\7-Zip\7z.exe" a -tzip -mx=7 -bso0 dist\BactoMate-Custom-win64.zip .\dist\BactoMate
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $size = (Get-Item dist\BactoMate-Custom-win64.zip).Length
+          "ZIP: $([math]::Round($size / 1MB)) MB"
+          if ($size -ge [long]$env:GITHUB_ASSET_MAX_BYTES) { Write-Error 'Above the GitHub release limit'; exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: C:\bm\dist\BactoMate-Custom-win64.zip
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
+
+  test-windows:
+    name: Test the ZIP on a Windows computer without its C++ runtime
+    needs: build-windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-zip
+          path: C:\download
+      - name: Extract in a folder with an accent, a space and parentheses
+        shell: pwsh
+        run: |
+          $folder = "C:\Users\Public\H$([char]0xE9)l$([char]0xE8)ne (test)"
+          & "$env:ProgramFiles\7-Zip\7z.exe" x -bso0 "-o$folder" C:\download\BactoMate-Custom-win64.zip
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "APP=$folder\BactoMate" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Hide the C++ runtime installed on this computer
+        shell: cmd
+        run: |
+          for %%F in (msvcp140.dll msvcp140_1.dll msvcp140_2.dll vcruntime140.dll vcruntime140_1.dll vcomp140.dll concrt140.dll) do (
+            if exist "%SystemRoot%\System32\%%F" (
+              takeown /f "%SystemRoot%\System32\%%F" >nul
+              icacls "%SystemRoot%\System32\%%F" /grant Administrators:F >nul
+              ren "%SystemRoot%\System32\%%F" "%%F.hidden"
+            )
+          )
+          if exist "%SystemRoot%\System32\msvcp140.dll" exit /b 1
+          dir /b "%SystemRoot%\System32\*.hidden"
+      - name: Start with the launcher
+        shell: pwsh
+        run: |
+          Set-Location -LiteralPath $env:APP
+          Get-ChildItem | Select-Object -ExpandProperty Name
+          foreach ($option in '--version', '--smoke-test') {
+            '' | cmd /d /c BactoMate.bat $option
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - name: Segmentation and optional features
+        shell: pwsh
+        run: |
+          Set-Location -LiteralPath $env:APP
+          $env:PYTHONIOENCODING = 'utf-8'
+          foreach ($option in '--segmentation-only', '--segmentation-smoke-test', '--features') {
+            & venv\Scripts\python.exe -m bactomate.scripts.check_environment $option
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - name: The window opens
+        shell: pwsh
+        run: |
+          Set-Location -LiteralPath $env:APP
+          $app = Start-Process cmd -ArgumentList '/d', '/c', 'BactoMate.bat' -PassThru
+          $shown = $false
+          foreach ($i in 1..36) {
+            Start-Sleep -Seconds 5
+            if (Select-String -Path Logs\*.log -Pattern 'window shown' -Quiet -ErrorAction SilentlyContinue) { $shown = $true; "Shown after about $($i * 5) s"; break }
+          }
+          Get-Content Logs\*.log -Encoding utf8 | Select-Object -Last 15
+          taskkill /t /f /pid $app.Id
+          if (-not $shown) { exit 1 }
+          exit 0
+      - name: Full tests
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: windows
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Set-Location -LiteralPath $env:APP
+          venv\Scripts\python.exe -m pip install --target C:\pytest-only pytest
+          $env:PYTHONPATH = 'C:\pytest-only'
+          venv\Scripts\python.exe -m pytest tests -q --tb=short -p no:cacheprovider
+          exit $LASTEXITCODE
+
+  build-macos:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install from a source ZIP, so that the commit is recorded
+        run: |
+          git archive --format=zip -o "$RUNNER_TEMP/source.zip" HEAD
+          mkdir "$HOME/bm"
+          unzip -q "$RUNNER_TEMP/source.zip" -d "$HOME/bm"
+          cd "$HOME/bm"
+          ./setup/macos/install.sh </dev/null
+      - name: Build the app and DMG
+        run: |
+          cd "$HOME/bm"
+          ./build/macos/build_app_bundle.sh
+          ./build/macos/create_dmg.sh
+          size=$(stat -f%z dist/BactoMate.dmg)
+          echo "DMG: $((size / 1048576)) MB"
+          [ "$size" -lt "$GITHUB_ASSET_MAX_BYTES" ]
+          cp dist/BactoMate.dmg "$RUNNER_TEMP/BactoMate-Custom-macOS.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: ${{ runner.temp }}/BactoMate-Custom-macOS.dmg
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
+
+  test-macos:
+    name: Test the DMG on a Mac without Python 3.11
+    needs: build-macos
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-dmg
+          path: download
+      - name: Copy the app to Applications as a user would
+        run: |
+          # Hide any Python of this computer that the app could use by mistake.
+          for python in /Library/Frameworks/Python.framework /opt/homebrew/Cellar/python@3.11; do
+            if [ -d "$python" ]; then sudo mv "$python" "$python.hidden"; fi
+          done
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" download/BactoMate-Custom-macOS.dmg
+          ls "$RUNNER_TEMP/dmg"
+          cp -R "$RUNNER_TEMP/dmg/BactoMate.app" /Applications/
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          codesign --verify --strict --verbose=2 /Applications/BactoMate.app
+      - name: Start the app
+        run: |
+          app=/Applications/BactoMate.app/Contents
+          "$app/MacOS/BactoMate" --version
+          "$app/MacOS/BactoMate" --smoke-test
+      - name: Segmentation and optional features
+        run: |
+          cd /Applications/BactoMate.app/Contents/Resources
+          for option in --segmentation-only --segmentation-smoke-test --features; do
+            venv/bin/python3 -m bactomate.scripts.check_environment "$option"
+          done
+      - name: The window opens
+        run: |
+          logs=/Applications/BactoMate.app/Contents/Resources/Logs
+          open /Applications/BactoMate.app
+          shown=1
+          for i in $(seq 36); do
+            sleep 5
+            if grep -qs "window shown" "$logs"/*.log "$HOME/Library/Application Support/BactoMate/Logs/"*.log; then
+              echo "Shown after about $((i * 5)) s"; shown=0; break
+            fi
+          done
+          tail -n 15 "$logs"/*.log || true
+          osascript -e 'quit app "BactoMate"' || true
+          exit $shown
+      - name: Full tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          cd /Applications/BactoMate.app/Contents/Resources
+          venv/bin/python3 -m pip install --target /tmp/pytest-only pytest
+          PYTHONPATH=/tmp/pytest-only venv/bin/python3 -m pytest tests -q --tb=short -p no:cacheprovider
+
+  draft-release:
+    name: Attach the tested packages to a draft release
+    needs: [test-windows, test-macos]
+    if: ${{ !cancelled() && (needs.test-windows.result == 'success' || needs.test-macos.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: needs.test-windows.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-zip
+          path: packages
+      - if: needs.test-macos.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-dmg
+          path: packages
+      - name: Create or update the draft
+        run: |
+          set -euo pipefail
+          tag="$(tr -d '[:space:]' < build/portable_release.txt)"
+          state="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || echo none)"
+          if [ "$state" = false ]; then
+            echo "::error::$tag is already published. Write a new version in build/portable_release.txt."
+            exit 1
+          fi
+          (cd packages && sha256sum BactoMate-* | tee SHA256SUMS.txt)
+          sed "s/@COMMIT@/${GITHUB_SHA::7}/" build/portable_release_notes.md > notes.md
+          if [ "$state" = none ]; then
+            gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "BactoMate ${tag}" --notes-file notes.md
+          else
+            gh release edit "$tag" --draft --prerelease --target "$GITHUB_SHA" --notes-file notes.md
+          fi
+          gh release upload "$tag" packages/* --clobber
+          gh release view "$tag"
