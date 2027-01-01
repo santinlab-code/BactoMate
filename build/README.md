@@ -1,6 +1,6 @@
 # Package BactoMate Custom
 
-Maintainer guide for **BactoMate_Custom_New-Analyses**, reviewed 1 November 2026.
+Maintainer guide for **BactoMate_Custom_New-Analyses**, reviewed 1 January 2027.
 End users can [install from source](../setup/README.md); no build step is needed.
 A generic upstream release app may not contain this branch's custom features.
 
@@ -13,6 +13,17 @@ work to another branch as a prerequisite. The inherited package version remains
 Do not publish a release/tag or upload experiment data merely to create a local
 build. Packaging is separate from updating this branch's source/docs on GitHub.
 
+## Automatic build of this branch
+
+The `portable-builds.yml` workflow builds both packages, tests each one on another computer
+than the one that built it, and attaches them to a **draft** GitHub release. To start it, write
+a new version name in `build/portable_release.txt`, commit and push. The release text comes from
+`build/portable_release_notes.md`.
+
+Only people with write access see the draft. Open the repository's Releases page, check the
+files, then click **Publish release** to give testers a public link. A package whose tests fail
+is not attached.
+
 ## Native outputs
 
 | Platform | Commands from the project root | Output |
@@ -20,7 +31,9 @@ build. Packaging is separate from updating this branch's source/docs on GitHub.
 | macOS | `./build/macos/build_app_bundle.sh`, then `./build/macos/create_dmg.sh` | dist/BactoMate.app and dist/BactoMate.dmg |
 | Windows | `build\windows\build_windows_bundle.bat`, then `build\windows\create_windows_zip.bat` | dist\BactoMate\ and dist\BactoMate-win64.zip |
 
-Run these on their target operating system after its setup installer. The macOS
+Run these on their target operating system after its setup installer, from a source ZIP rather
+than a Git clone, so that Help > About can show the commit. macOS needs Python 3.11 from
+python.org or Homebrew. The macOS
 scripts build the native launcher/icons and app payload. The Windows scripts
 include a Python runtime and portable launcher. Keep all files of a portable
 folder together. Inspect build logs and test on a clean target machine; building
@@ -29,8 +42,8 @@ successfully on the developer computer is not portability proof.
 Inherited public-packaging rules omit developer/internal artifacts and provide an
 empty Logs directory. Check the actual packaged manifest before distributing;
 never include local microscopy experiments, tokens, work folders or an unintended
-old venv. The repository's optional upstream release workflows do not guarantee
-that this custom branch is built or uploaded automatically.
+old venv. The repository's optional upstream release workflows (`release.yml`,
+started by `v*` tags) publish immediately and describe the upstream app: do not use them here.
 
 ## Distribution checks
 
