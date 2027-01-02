@@ -12,8 +12,19 @@ this custom build. Documentation updated on **5 November 2026**; see the branch 
 
 ## Install this custom version
 
-Use the active branch's source, rather than an upstream release app: upstream
-DMG/Windows downloads do not establish that these custom features are included.
+### Ready-to-run version (simplest, no Python needed)
+
+**[Download BactoMate Custom for Windows or Mac](https://github.com/santinlab-code/BactoMate/releases/tag/custom-2027.01.01)**
+
+- **Mac:** Apple Silicon (M1 or later), macOS 14.4 or later: `BactoMate-Custom-macOS.dmg`.
+- **Windows:** 10/11, 64-bit, computes on the CPU: `BactoMate-Custom-win64.zip`.
+
+The computer shows a security warning the first time; the download page explains what to do.
+Apps from the original BactoMate project do not contain these custom features.
+
+### From source
+
+For an NVIDIA graphics card, for development, or for changes newer than the download above.
 
 ```bash
 git clone --branch BactoMate_Custom_New-Analyses --single-branch \

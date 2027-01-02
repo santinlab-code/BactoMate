@@ -3,6 +3,13 @@
 Current branch: **BactoMate_Custom_New-Analyses**. Updated 1 January 2027.
 [Setup overview](../setup/README.md) · [Acceptance tests](../GUIDE_TEST_BACTOMATE_EN.md)
 
+## Ready-to-run version
+
+The simplest way needs no Python: download `BactoMate-Custom-win64.zip` from the
+[release page](https://github.com/santinlab-code/BactoMate/releases/tag/custom-2027.01.01),
+right-click it > Properties > Unblock, extract it and open `BactoMate.bat`. It computes on
+the CPU. Install from source, as below, to use an NVIDIA graphics card.
+
 ## Install from this branch
 
 An upstream `BactoMate-win64.zip` release may not contain the custom functions.

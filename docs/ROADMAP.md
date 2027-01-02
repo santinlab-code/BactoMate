@@ -1,6 +1,6 @@
 # BactoMate Custom — roadmap
 
-Updated **1 January 2027**. Items are ordered by expected benefit, not by date.
+Updated **2 January 2027**. Items are ordered by expected benefit, not by date.
 What is already delivered is in the [release notes](RELEASE_NOTES.md).
 
 ## To decide
@@ -31,12 +31,9 @@ models based on Segment Anything (Cellpose-SAM) and DINOv3.
 
 ## Next
 
-1. **Ready-to-run Windows ZIP and macOS DMG** built from this branch, so that testers need
-   neither Python nor a 10–30 minute installation. Both are built, tested and attached to a
-   draft release. Remaining: open the downloaded DMG once as a tester would, then publish.
-2. **Test on real computers:** Windows with and without an NVIDIA GPU, macOS on Apple
+1. **Test on real computers:** Windows with and without an NVIDIA GPU, macOS on Apple
    Silicon, with real ND2 files. CI has no GPU and uses drawn bacteria.
-3. **Feedback channel:** GitHub Issues are disabled on this repository
+2. **Feedback channel:** GitHub Issues are disabled on this repository
    (Settings → General → Features → Issues). Ask testers for the build shown in Help → About.
 
 ## Later

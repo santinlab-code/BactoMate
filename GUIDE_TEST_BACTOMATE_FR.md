@@ -11,6 +11,10 @@ Les guides thématiques complémentaires sont en anglais.
 
 ## 1. Installation
 
+Le plus simple : la [version prête à l’emploi](https://github.com/santinlab-code/BactoMate/releases/tag/custom-2027.01.01)
+pour Windows ou Mac, sans Python. Passer alors directement à la partie 2. Sinon,
+installer depuis le code source :
+
 Cloner/télécharger [la branche active](README.md#install-this-custom-version).
 Les apps upstream ne garantissent pas la présence des ajouts custom. V1 et Analyses
 ont été supprimées de GitHub. Utiliser Python 3.11 et créer le venv dans le dossier
