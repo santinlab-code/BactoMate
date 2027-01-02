@@ -1,4 +1,4 @@
-BactoMate Custom — source installation
+Bactomate_custom — source installation
 ======================================
 
 Modified version of BactoMate (Hallenga et al. 2026), not an official release.

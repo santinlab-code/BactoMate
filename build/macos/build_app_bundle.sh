@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build BactoMate.app from the current source tree and venv.
+# Build Bactomate_custom.app from the current source tree and venv.
 # Run from project root after ./setup/macos/install.sh:
 #   ./build/macos/build_app_bundle.sh
 
@@ -7,7 +7,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-APP_NAME="BactoMate"
+APP_NAME="Bactomate_custom"
 APP_DIR="$PROJECT_ROOT/${APP_NAME}.app"
 CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
@@ -99,7 +99,7 @@ rsync -a \
     --exclude "*.pyc" \
     --exclude "*.pyo" \
     --exclude ".DS_Store" \
-    --exclude "BactoMate.app/" \
+    --exclude "Bactomate_custom.app/" \
     --exclude "dist/" \
     --exclude "build/BactoMate.iconset/" \
     --exclude "build/BactoMate.icns" \
@@ -336,7 +336,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>BactoMate Custom</string>
+    <string>Bactomate_custom</string>
     <key>CFBundleExecutable</key>
     <string>BactoMate</string>
     <key>CFBundleIconFile</key>
@@ -346,7 +346,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>BactoMate Custom</string>
+    <string>Bactomate_custom</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

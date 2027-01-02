@@ -13,7 +13,7 @@ SRC="$WORK/src"
 HIDDEN="$WORK/src_hidden_during_test"
 MOUNT="$WORK/dmg"
 PYTHON_BIN="/Library/Frameworks/Python.framework/Versions/3.11/bin"
-DMG="$WORK/BactoMate-Custom-macOS.dmg"
+DMG="$WORK/Bactomate_custom-macOS.dmg"
 MAX_BYTES=2147000000
 APP_PID=""
 
@@ -32,7 +32,7 @@ FREE_GB="$(df -g "$WORK" | awk 'NR==2 {print $4}')"
 cleanup() {
     code=$?
     [ -z "$APP_PID" ] || kill "$APP_PID" 2>/dev/null || true
-    [ ! -d "$MOUNT/BactoMate.app" ] || hdiutil detach "$MOUNT" -force >/dev/null 2>&1 || true
+    [ ! -d "$MOUNT/Bactomate_custom.app" ] || hdiutil detach "$MOUNT" -force >/dev/null 2>&1 || true
     [ ! -d "$HIDDEN" ] || [ -e "$SRC" ] || mv "$HIDDEN" "$SRC"
     [ "$code" -eq 0 ] || { echo; echo "FAILED. Please send this file: $WORK/build.log"; }
 }
@@ -73,15 +73,15 @@ step "5/5 Test the DMG away from the build folder"
 rm -rf "${WORK:?}/test"
 mkdir -p "$WORK/test" "$MOUNT"
 hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT" dist/BactoMate.dmg >/dev/null
-cp -R "$MOUNT/BactoMate.app" "$WORK/test/"
+cp -R "$MOUNT/Bactomate_custom.app" "$WORK/test/"
 hdiutil detach "$MOUNT" >/dev/null
 cd "$WORK"
 mv "$SRC" "$HIDDEN"
-APP="$WORK/test/BactoMate.app"
+APP="$WORK/test/Bactomate_custom.app"
 RES="$APP/Contents/Resources"
 codesign --verify --strict --verbose=2 "$APP"
-"$APP/Contents/MacOS/BactoMate" --version
-"$APP/Contents/MacOS/BactoMate" --smoke-test
+"$APP/Contents/MacOS/Bactomate_custom" --version
+"$APP/Contents/MacOS/Bactomate_custom" --smoke-test
 cd "$RES"
 venv/bin/python3 - "$APP" <<'PY'
 import sqlite3, ssl, sys
@@ -94,7 +94,7 @@ done
 
 echo "Opening the window..."
 find "$RES/Logs" -name '*.log' -delete
-"$APP/Contents/MacOS/BactoMate" >/dev/null 2>&1 &
+"$APP/Contents/MacOS/Bactomate_custom" >/dev/null 2>&1 &
 APP_PID=$!
 SHOWN=0
 for _ in $(seq 36); do

@@ -1,4 +1,4 @@
-BactoMate Custom - ready-to-run version for Windows 10/11 (64-bit)
+Bactomate_custom - ready-to-run version for Windows 10/11 (64-bit)
 ==================================================================
 
 Nothing to install: Python and every component are in this folder.
@@ -6,7 +6,7 @@ Nothing to install: Python and every component are in this folder.
 1. Before extracting, right-click the downloaded ZIP > Properties > tick "Unblock" > OK.
 2. Right-click the ZIP > Extract All. Choose a folder you can write to, such as Documents.
    Do not use Program Files, and do not start BactoMate from inside the ZIP.
-3. Open the extracted BactoMate folder and double-click BactoMate.bat.
+3. Open the extracted Bactomate_custom folder and double-click Bactomate_custom.bat.
 
 If Windows shows "Windows protected your PC", click "More info", then "Run anyway":
 this laboratory version has no commercial signature.

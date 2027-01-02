@@ -28,7 +28,7 @@ def _tool(folder: Path, name: str, body: str) -> None:
 
 
 def _app(tmp_path: Path, monkeypatch, reference: str) -> tuple[Path, Path]:
-    app = tmp_path / "BactoMate.app"
+    app = tmp_path / "Bactomate_custom.app"
     version = app / "Contents/Frameworks/Python.framework/Versions/3.11"
     (version / "lib/python3.11/lib-dynload").mkdir(parents=True)
     (version / "lib/libssl.3.dylib").write_bytes(b"\xcf\xfa\xed\xfe")

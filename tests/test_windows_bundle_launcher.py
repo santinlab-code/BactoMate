@@ -28,9 +28,9 @@ class BundleLauncherTests(unittest.TestCase):
                     cfg = root / "venv" / "pyvenv.cfg"
                     cfg.parent.mkdir()
                     cfg.write_text("home = old\nexecutable = old\n", encoding="utf-8")
-                    (root / "BactoMate.bat").write_text(launcher, encoding="utf-8")
+                    (root / "Bactomate_custom.bat").write_text(launcher, encoding="utf-8")
                     result = subprocess.run(
-                        ["cmd", "/d", "/c", "BactoMate.bat"], cwd=root,
+                        ["cmd", "/d", "/c", "Bactomate_custom.bat"], cwd=root,
                         input="\n", text=True, capture_output=True, timeout=15,
                     )
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

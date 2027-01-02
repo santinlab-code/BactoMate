@@ -264,12 +264,12 @@ class WorkerThread(QThread):
             return False
         try:
             # When running from .app (or frozen): subprocess often has no numpy. Run scripts in-process.
-            # Use sys.frozen, app-bundle path, or script path inside BactoMate.app so in-process works.
+            # Use sys.frozen, app-bundle path, or script path inside the .app so in-process works.
             from_app = self._is_running_from_app_bundle()
             frozen = getattr(sys, "frozen", False) or getattr(sys, "__compiled__", False)
             sp = Path(self.script_path) if self.script_path else Path("")
             sp_str = str(self.script_path)
-            script_in_app = "BactoMate.app" in sp_str and "Contents" in sp_str
+            script_in_app = ".app/Contents" in sp.as_posix() and "Contents" in sp_str
             packaged_like = bool(from_app or frozen or script_in_app)
 
             def _run_known_in_process() -> bool:

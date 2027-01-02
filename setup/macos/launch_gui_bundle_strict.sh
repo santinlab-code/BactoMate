@@ -30,7 +30,7 @@ _log_user() { mkdir -p "$(dirname "$USER_LOG")" 2>/dev/null; echo "$(date '+%Y-%
 if [[ "$PROJECT_ROOT" != *".app/Contents/Resources"* ]]; then
     echo "$(date): ERROR: strict bundle launcher was executed outside a .app bundle."
     _log_user "Launch failed (not run from .app). See: $LOG_FILE"
-    osascript -e 'display dialog "BactoMate Error: strict bundle launcher must run from BactoMate.app." buttons {"OK"} default button "OK" with icon stop' 2>/dev/null || true
+    osascript -e 'display dialog "BactoMate Error: strict bundle launcher must run from Bactomate_custom.app." buttons {"OK"} default button "OK" with icon stop' 2>/dev/null || true
     exit 1
 fi
 

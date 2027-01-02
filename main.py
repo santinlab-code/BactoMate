@@ -29,7 +29,7 @@ if __name__ == "__main__":
 if __name__ == "__main__":
     try:
         import setproctitle
-        setproctitle.setproctitle("BactoMate")
+        setproctitle.setproctitle("Bactomate_custom")
     except Exception:
         pass
 

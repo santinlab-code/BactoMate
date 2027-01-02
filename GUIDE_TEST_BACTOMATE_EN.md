@@ -1,4 +1,4 @@
-# BactoMate Custom — installation and acceptance tests
+# Bactomate_custom — installation and acceptance tests
 
 Updated: **6 November 2026**, branch
 **BactoMate_Custom_New-Analyses**. [French edition](GUIDE_TEST_BACTOMATE_FR.md)

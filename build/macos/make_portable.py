@@ -1,11 +1,11 @@
-"""Make the libraries of BactoMate.app independent of the Mac that built it.
+"""Make the libraries of Bactomate_custom.app independent of the Mac that built it.
 
 Python.org libraries refer to each other by absolute paths such as
 /Library/Frameworks/Python.framework/Versions/3.11/lib/libssl.3.dylib. They work on the build
 Mac and fail on a Mac without Python. Paths are rewritten relative to each file; any other
 reference outside the app and macOS is an error, as with Homebrew Python.
 
-Usage: make_portable.py BactoMate.app /Library/Frameworks/Python.framework/Versions/3.11
+Usage: make_portable.py Bactomate_custom.app /Library/Frameworks/Python.framework/Versions/3.11
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-:: Build portable Windows bundle (dist\BactoMate\). Run from project root after install_windows.bat.
+:: Build portable Windows bundle (dist\Bactomate_custom\). Run from project root after install_windows.bat.
 set "BUILD_DIR=%~dp0"
 set "ROOT=%BUILD_DIR%..\.."
 cd /d "%ROOT%"

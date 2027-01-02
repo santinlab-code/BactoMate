@@ -1,5 +1,5 @@
 /*
- * Native BactoMate.app launcher for macOS.
+ * Native Bactomate_custom.app launcher for macOS.
  *
  * Runs the bundled GUI inside this Mach-O process via Python.framework
  * instead of exec'ing a separate python3 binary (which makes macOS show Python

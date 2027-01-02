@@ -1,4 +1,4 @@
-# Package BactoMate Custom
+# Package Bactomate_custom
 
 Maintainer guide for **BactoMate_Custom_New-Analyses**, reviewed 1 January 2027.
 End users can [install from source](../setup/README.md); no build step is needed.
@@ -40,8 +40,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/santinlab-code/BactoMate
 
 | Platform | Commands from the project root | Output |
 | --- | --- | --- |
-| macOS | `./build/macos/build_app_bundle.sh`, then `./build/macos/create_dmg.sh` | dist/BactoMate.app and dist/BactoMate.dmg |
-| Windows | `build\windows\build_windows_bundle.bat`, then `build\windows\create_windows_zip.bat` | dist\BactoMate\ and dist\BactoMate-win64.zip |
+| macOS | `./build/macos/build_app_bundle.sh`, then `./build/macos/create_dmg.sh` | dist/Bactomate_custom.app and dist/BactoMate.dmg |
+| Windows | `build\windows\build_windows_bundle.bat`, then `build\windows\create_windows_zip.bat` | dist\Bactomate_custom\ and dist\BactoMate-win64.zip |
 
 Run these on their target operating system after its setup installer, from a source ZIP rather
 than a Git clone, so that Help > About can show the commit. macOS needs Python 3.11 from

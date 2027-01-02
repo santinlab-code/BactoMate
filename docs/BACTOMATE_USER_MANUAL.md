@@ -1,4 +1,4 @@
-# BactoMate Custom — user manual
+# Bactomate_custom — user manual
 
 **Branch:** BactoMate_Custom_New-Analyses
 

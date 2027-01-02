@@ -116,7 +116,7 @@ a clean Git pull on the active branch or a new ZIP folder and its new venv.
 
 Maintainers can build a Windows portable folder/ZIP from this branch on Windows;
 see [packaging](../build/README.md). A delivered portable build includes its own
-runtime. Extract the whole folder and launch its `BactoMate.bat`, keeping the
+runtime. Extract the whole folder and launch its `Bactomate_custom.bat`, keeping the
 contents together. Do not run the source installer inside a portable distribution.
 Test that its recorded commit matches the intended custom revision; a generic
 upstream release filename is not evidence of that match.

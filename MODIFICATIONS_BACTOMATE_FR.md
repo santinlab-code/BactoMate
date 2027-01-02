@@ -1,4 +1,4 @@
-# BactoMate Custom — bilan consolidé des modifications
+# Bactomate_custom — bilan consolidé des modifications
 
 Mise à jour : **1er janvier 2027**. Le code de référence du 1 novembre était
 **`811d5b6`** ; la section 13 décrit l’harmonisation suivante.

@@ -2,10 +2,10 @@
 setlocal EnableExtensions
 set "BUILD_DIR=%~dp0"
 set "ROOT=%BUILD_DIR%..\.."
-set "BUNDLE=%ROOT%\dist\BactoMate"
+set "BUNDLE=%ROOT%\dist\Bactomate_custom"
 set "ZIP=%ROOT%\dist\BactoMate-win64.zip"
 
-if not exist "%BUNDLE%\BactoMate.bat" (
+if not exist "%BUNDLE%\Bactomate_custom.bat" (
     echo [ERROR] Bundle not found. Run build\windows\build_windows_bundle.bat first.
     pause
     exit /b 1

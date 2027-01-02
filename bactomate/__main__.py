@@ -26,7 +26,7 @@ def run() -> None:
     # Show "BactoMate" in macOS menu bar (and Dock/Activity Monitor) when run from .app bundle
     try:
         import setproctitle
-        setproctitle.setproctitle("BactoMate")
+        setproctitle.setproctitle("Bactomate_custom")
     except Exception:
         pass
 

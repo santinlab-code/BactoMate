@@ -1,4 +1,4 @@
-# Install and launch BactoMate Custom
+# Install and launch Bactomate_custom
 
 Use **BactoMate_Custom_New-Analyses** from
 [santinlab-code/BactoMate](https://github.com/santinlab-code/BactoMate/tree/BactoMate_Custom_New-Analyses).

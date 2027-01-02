@@ -17,6 +17,7 @@ PUBLIC_SKIP_DIR_NAMES: frozenset[str] = frozenset(
         ".cursor",
         ".github",
         "BactoMate.app",
+        "Bactomate_custom.app",
         "dist",
         "venv.old",
         "venv.previous",

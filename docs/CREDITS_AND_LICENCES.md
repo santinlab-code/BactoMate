@@ -6,9 +6,9 @@ Checked **2 January 2027**. This page is information, not legal advice.
 
 BactoMate was created by its authors, in the
 [Molinfect/BactoMate](https://github.com/Molinfect/BactoMate) repository, under the MIT licence.
-BactoMate Custom is a modified version of BactoMate 2.9.5 (commit `2dfd181`), made by SantinLab.
-It is not an official release and is not endorsed by the authors. Their copyright notice is kept
-in [LICENSE](../LICENSE). What was changed is listed in the
+Bactomate_custom is a modified version of BactoMate 2.9.5 (commit `2dfd181`), made by SantinLab.
+It is not an official release and is not endorsed by the authors. We thank them for this important work.
+Their copyright notice is kept in [LICENSE](../LICENSE). What was changed is listed in the
 [change summary](../MODIFICATIONS_BACTOMATE_EN.md).
 
 Please cite:

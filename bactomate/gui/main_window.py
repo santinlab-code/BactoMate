@@ -282,7 +282,7 @@ class MainWindow(QMainWindow):
         self._schedule(0, lambda : patch_all_combo_popups(self))
 
     def init_ui(self) -> None:
-        self.setWindowTitle('BactoMate Custom')
+        self.setWindowTitle('Bactomate_custom')
 
         def _ensure_model_dirs() -> None:
             try:
@@ -1351,7 +1351,7 @@ class MainWindow(QMainWindow):
         """Minimal menu bar: app menu (About, Minimize, Quit), File, Help. On macOS the first menu is the app menu and shows the app name once."""
         menubar = self.menuBar()
         app_menu = menubar.addMenu('' if sys.platform == 'darwin' else 'BactoMate')
-        about_action = QAction('About BactoMate Custom', self)
+        about_action = QAction('About Bactomate_custom', self)
         about_action.triggered.connect(self._show_about)
         app_menu.addAction(about_action)
         app_menu.addSeparator()
@@ -1406,18 +1406,18 @@ class MainWindow(QMainWindow):
         help_menu.addAction(check_env_action)
 
     def _show_pin_to_dock_help(self) -> None:
-        """Explain how to pin BactoMate so Reopen from the Dock works (macOS .app only)."""
-        msg = 'To reopen BactoMate from the Dock after quitting:\n\n1. Remove any existing BactoMate icon from the Dock (drag it off).\n\n2. In Finder, go to where BactoMate.app is (e.g. Desktop or Applications).\n\n3. Drag BactoMate.app onto the Dock.\n\n4. Use that Dock icon to launch and to reopen after quit.\n\nDo not use "Keep in Dock" from the running app’s Dock menu — that pins the wrong target and Reopen will not work.'
+        """Explain how to pin Bactomate_custom so Reopen from the Dock works (macOS .app only)."""
+        msg = 'To reopen Bactomate_custom from the Dock after quitting:\n\n1. Remove any existing Bactomate_custom icon from the Dock (drag it off).\n\n2. In Finder, go to where Bactomate_custom.app is (e.g. Desktop or Applications).\n\n3. Drag Bactomate_custom.app onto the Dock.\n\n4. Use that Dock icon to launch and to reopen after quit.\n\nDo not use "Keep in Dock" from the running app’s Dock menu — that pins the wrong target and Reopen will not work.'
         try:
             app_root = get_app_root()
             app_bundle = app_root.parent.parent if 'Contents' in str(app_root) else app_root.parent
             if app_bundle.suffix == '.app' and app_bundle.exists():
-                if show_confirm_dialog(self, title='Pin BactoMate to Dock', message=msg + '\n\nOpen the folder containing BactoMate.app in Finder?', confirm_label='Yes', cancel_label='No', default_confirm=True):
+                if show_confirm_dialog(self, title='Pin Bactomate_custom to Dock', message=msg + '\n\nOpen the folder containing Bactomate_custom.app in Finder?', confirm_label='Yes', cancel_label='No', default_confirm=True):
                     QDesktopServices.openUrl(QUrl.fromLocalFile(str(app_bundle.parent)))
             else:
-                show_message_dialog(self, 'Pin BactoMate to Dock', msg, kind='info')
+                show_message_dialog(self, 'Pin Bactomate_custom to Dock', msg, kind='info')
         except Exception:
-            show_message_dialog(self, 'Pin BactoMate to Dock', msg, kind='info')
+            show_message_dialog(self, 'Pin Bactomate_custom to Dock', msg, kind='info')
 
     def _show_about(self) -> None:
         try:
@@ -1426,7 +1426,7 @@ class MainWindow(QMainWindow):
         except Exception:
             version = '2.8.8'
         from bactomate.build_info import build_id
-        show_message_dialog(self, 'About BactoMate Custom', f'BactoMate Custom – modified version by SantinLab (CNRS, Toulouse).\nNot an official release of the BactoMate authors.\n\nBased on BactoMate {version}\nCustom build: {build_id()}\n\nOriginal BactoMate: Hallenga et al. 2026, bioRxiv, doi.org/10.64898/2026.08.06.743177\ngithub.com/Molinfect/BactoMate\nPlease cite the original article.\n\nDocumentation: Help → User manual.', kind='info')
+        show_message_dialog(self, 'About Bactomate_custom', f'Bactomate_custom – modified version by SantinLab (CNRS, Toulouse).\nNot an official release of the BactoMate authors.\n\nBased on BactoMate {version}\nCustom build: {build_id()}\n\nOriginal BactoMate: Hallenga et al. 2026, bioRxiv, doi.org/10.64898/2026.08.06.743177\ngithub.com/Molinfect/BactoMate\nPlease cite the original article.\n\nDocumentation: Help → User manual.', kind='info')
 
     def _check_environment(self) -> None:
         """Run environment check and show result in a dialog and in the log."""
@@ -1606,7 +1606,7 @@ def main() -> None:
         app = QApplication(sys.argv)
         _mark('after_QApplication')
         app.setApplicationName('BactoMate')
-        app.setApplicationDisplayName('BactoMate Custom')
+        app.setApplicationDisplayName('Bactomate_custom')
         single_instance_server = None
         window_ref: list[QMainWindow | None] = [None]
         if sys.platform == 'darwin':
@@ -1620,7 +1620,7 @@ def main() -> None:
         if sys.platform == 'darwin':
             try:
                 import setproctitle
-                setproctitle.setproctitle('BactoMate')
+                setproctitle.setproctitle('Bactomate_custom')
             except ImportError:
                 pass
             _set_macos_process_name('BactoMate')

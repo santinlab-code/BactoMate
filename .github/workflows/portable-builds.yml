@@ -56,15 +56,15 @@ jobs:
         run: |
           venv\Scripts\python.exe build\windows\build_windows_bundle.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          & "$env:ProgramFiles\7-Zip\7z.exe" a -tzip -mx=7 -bso0 dist\BactoMate-Custom-win64.zip .\dist\BactoMate
+          & "$env:ProgramFiles\7-Zip\7z.exe" a -tzip -mx=7 -bso0 dist\Bactomate_custom-win64.zip .\dist\Bactomate_custom
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          $size = (Get-Item dist\BactoMate-Custom-win64.zip).Length
+          $size = (Get-Item dist\Bactomate_custom-win64.zip).Length
           "ZIP: $([math]::Round($size / 1MB)) MB"
           if ($size -ge [long]$env:GITHUB_ASSET_MAX_BYTES) { Write-Error 'Above the GitHub release limit'; exit 1 }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-zip
-          path: C:\bm\dist\BactoMate-Custom-win64.zip
+          path: C:\bm\dist\Bactomate_custom-win64.zip
           compression-level: 0
           retention-days: 5
           if-no-files-found: error
@@ -83,9 +83,9 @@ jobs:
         shell: pwsh
         run: |
           $folder = "C:\Users\Public\H$([char]0xE9)l$([char]0xE8)ne (test)"
-          & "$env:ProgramFiles\7-Zip\7z.exe" x -bso0 "-o$folder" C:\download\BactoMate-Custom-win64.zip
+          & "$env:ProgramFiles\7-Zip\7z.exe" x -bso0 "-o$folder" C:\download\Bactomate_custom-win64.zip
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          "APP=$folder\BactoMate" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "APP=$folder\Bactomate_custom" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
       - name: Hide the C++ runtime installed on this computer
         shell: cmd
         run: |
@@ -104,7 +104,7 @@ jobs:
           Set-Location -LiteralPath $env:APP
           Get-ChildItem | Select-Object -ExpandProperty Name
           foreach ($option in '--version', '--smoke-test') {
-            '' | cmd /d /c BactoMate.bat $option
+            '' | cmd /d /c Bactomate_custom.bat $option
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
       - name: Segmentation and optional features
@@ -120,7 +120,7 @@ jobs:
         shell: pwsh
         run: |
           Set-Location -LiteralPath $env:APP
-          $app = Start-Process cmd -ArgumentList '/d', '/c', 'BactoMate.bat' -PassThru
+          $app = Start-Process cmd -ArgumentList '/d', '/c', 'Bactomate_custom.bat' -PassThru
           $shown = $false
           foreach ($i in 1..36) {
             Start-Sleep -Seconds 5
@@ -165,11 +165,11 @@ jobs:
           size=$(stat -f%z dist/BactoMate.dmg)
           echo "DMG: $((size / 1048576)) MB"
           [ "$size" -lt "$GITHUB_ASSET_MAX_BYTES" ]
-          cp dist/BactoMate.dmg "$RUNNER_TEMP/BactoMate-Custom-macOS.dmg"
+          cp dist/BactoMate.dmg "$RUNNER_TEMP/Bactomate_custom-macOS.dmg"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-dmg
-          path: ${{ runner.temp }}/BactoMate-Custom-macOS.dmg
+          path: ${{ runner.temp }}/Bactomate_custom-macOS.dmg
           compression-level: 0
           retention-days: 5
           if-no-files-found: error
@@ -190,26 +190,26 @@ jobs:
           for python in /Library/Frameworks/Python.framework /opt/homebrew/Cellar/python@3.11; do
             if [ -d "$python" ]; then sudo mv "$python" "$python.hidden"; fi
           done
-          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" download/BactoMate-Custom-macOS.dmg
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" download/Bactomate_custom-macOS.dmg
           ls "$RUNNER_TEMP/dmg"
-          cp -R "$RUNNER_TEMP/dmg/BactoMate.app" /Applications/
+          cp -R "$RUNNER_TEMP/dmg/Bactomate_custom.app" /Applications/
           hdiutil detach "$RUNNER_TEMP/dmg"
-          codesign --verify --strict --verbose=2 /Applications/BactoMate.app
+          codesign --verify --strict --verbose=2 /Applications/Bactomate_custom.app
       - name: Start the app
         run: |
-          app=/Applications/BactoMate.app/Contents
-          "$app/MacOS/BactoMate" --version
-          "$app/MacOS/BactoMate" --smoke-test
+          app=/Applications/Bactomate_custom.app/Contents
+          "$app/MacOS/Bactomate_custom" --version
+          "$app/MacOS/Bactomate_custom" --smoke-test
       - name: Segmentation and optional features
         run: |
-          cd /Applications/BactoMate.app/Contents/Resources
+          cd /Applications/Bactomate_custom.app/Contents/Resources
           for option in --segmentation-only --segmentation-smoke-test --features; do
             venv/bin/python3 -m bactomate.scripts.check_environment "$option"
           done
       - name: The window opens
         run: |
-          logs=/Applications/BactoMate.app/Contents/Resources/Logs
-          open /Applications/BactoMate.app
+          logs=/Applications/Bactomate_custom.app/Contents/Resources/Logs
+          open /Applications/Bactomate_custom.app
           shown=1
           for i in $(seq 36); do
             sleep 5
@@ -218,13 +218,13 @@ jobs:
             fi
           done
           tail -n 15 "$logs"/*.log || true
-          osascript -e 'quit app "BactoMate"' || true
+          osascript -e 'quit app "Bactomate_custom"' || true
           exit $shown
       - name: Full tests
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          cd /Applications/BactoMate.app/Contents/Resources
+          cd /Applications/Bactomate_custom.app/Contents/Resources
           venv/bin/python3 -m pip install --target /tmp/pytest-only pytest
           PYTHONPATH=/tmp/pytest-only venv/bin/python3 -m pytest tests -q --tb=short -p no:cacheprovider
 
@@ -259,10 +259,10 @@ jobs:
             echo "::error::$tag is already published. Write a new version in build/portable_release.txt."
             exit 1
           fi
-          (cd packages && sha256sum BactoMate-* | tee SHA256SUMS.txt)
+          (cd packages && sha256sum Bactomate_custom-* | tee SHA256SUMS.txt)
           sed "s/@COMMIT@/${GITHUB_SHA::7}/" build/portable_release_notes.md > notes.md
           if [ "$state" = none ]; then
-            gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "BactoMate ${tag}" --notes-file notes.md
+            gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "Bactomate_custom ${tag}" --notes-file notes.md
           else
             gh release edit "$tag" --draft --prerelease --target "$GITHUB_SHA" --notes-file notes.md
           fi

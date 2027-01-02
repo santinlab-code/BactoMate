@@ -1,4 +1,4 @@
-# BactoMate Custom — roadmap
+# Bactomate_custom — roadmap
 
 Updated **2 January 2027**. Items are ordered by expected benefit, not by date.
 What is already delivered is in the [release notes](RELEASE_NOTES.md).

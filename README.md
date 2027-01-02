@@ -2,6 +2,9 @@
 > **This is a modified version of BactoMate. The original BactoMate was created by**
 > **L. Hallenga, S. Fornoff, M. Pesch, D. Kohlheyer, S. Ahmad, J. Hör, M. Erhardt and P. F. Popp.**
 >
+> We warmly thank them for this important work, and for sharing it openly: without it, this
+> version would not exist.
+>
 > - **Original application: [github.com/Molinfect/BactoMate](https://github.com/Molinfect/BactoMate)**
 > - **Original article, to cite: [Hallenga et al. 2026, bioRxiv](https://doi.org/10.64898/2026.08.06.743177)**
 >
@@ -9,9 +12,9 @@
 > release, and the BactoMate authors are not responsible for it. Report problems with this version
 > [here](https://github.com/santinlab-code/BactoMate/issues), not to them.
 
-# BactoMate Custom
+# Bactomate_custom
 
-BactoMate Custom is a bacterial microscopy workflow for conversion, segmentation,
+Bactomate_custom is a bacterial microscopy workflow for conversion, segmentation,
 filtering and manual curation, fluorescence/foci measurements, tracking and figures.
 This repository documents the laboratory customizations built on BactoMate 2.9.5.
 
@@ -123,7 +126,7 @@ inspired by [MicrobeJ](https://pmc.ncbi.nlm.nih.gov/articles/PMC5010025/); it do
 run the Fiji plugin. See [docs/PAPER_DATA.md](docs/PAPER_DATA.md) for data access.
 
 **If you use this version, cite the original BactoMate article**, and state that you used
-BactoMate Custom with its commit (Help > About):
+Bactomate_custom with its commit (Help > About):
 
 Hallenga, L., Fornoff, S., Pesch, M., Kohlheyer, D., Ahmad, S., Hör, J., Erhardt, M., Popp, P. F.
 (2026). *BactoMate: an integrated platform for reproducible bacterial microscopy analysis*.

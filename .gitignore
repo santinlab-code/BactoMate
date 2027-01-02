@@ -60,6 +60,7 @@ build/*
 # Application bundles (built)
 *.app/
 BactoMate.app/
+Bactomate_custom.app/
 *.lnk
 
 # Models and caches (user-specific or downloaded)

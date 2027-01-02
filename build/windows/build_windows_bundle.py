@@ -1,5 +1,5 @@
 """
-Build a portable Windows folder bundle at dist/BactoMate/.
+Build a portable Windows folder bundle at dist/Bactomate_custom/.
 
 Analogous to build/macos/build_app_bundle.sh on macOS: copies project source, the project
 venv, and the Python 3.11 runtime that created the venv so the bundle runs without
@@ -173,7 +173,7 @@ def _rewrite_pyvenv_cfg(pyvenv_cfg: Path, runtime_dir: Path) -> None:
 
 
 def _write_bundle_launcher(dist: Path) -> None:
-    launcher = dist / "BactoMate.bat"
+    launcher = dist / "Bactomate_custom.bat"
     shutil.copy2(_project_root() / "setup" / "windows" / "launch_bundle.bat", launcher)
 
 
@@ -188,7 +188,7 @@ def main() -> int:
         print("Error: venv not found. Run setup\\windows\\install.bat first.", file=sys.stderr)
         return 1
 
-    dist = root / "dist" / "BactoMate"
+    dist = root / "dist" / "Bactomate_custom"
     runtime_dir = dist / "runtime" / "Python311"
 
     if dist.exists():
@@ -221,7 +221,7 @@ def main() -> int:
 
     print("Verifying bundle (--version) ...")
     subprocess.run(
-        ["cmd", "/d", "/c", "BactoMate.bat", "--version"],
+        ["cmd", "/d", "/c", "Bactomate_custom.bat", "--version"],
         cwd=dist, input="\n", text=True, check=True,
     )
     print("Verifying bundle (--smoke-test) ...")
@@ -234,7 +234,7 @@ def main() -> int:
 
     print()
     print(f"Created: {dist}")
-    print("Launch: double-click BactoMate.bat or launch_windows.bat inside the folder.")
+    print("Launch: double-click Bactomate_custom.bat or launch_windows.bat inside the folder.")
     print("Zip for distribution: build\\windows\\create_windows_zip.bat")
     return 0
 

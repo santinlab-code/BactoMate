@@ -1,4 +1,4 @@
-# BactoMate Custom — installation et parcours de test
+# Bactomate_custom — installation et parcours de test
 
 Mise à jour : **6 novembre 2026**, branche
 **BactoMate_Custom_New-Analyses**.

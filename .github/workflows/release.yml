@@ -33,7 +33,7 @@ jobs:
             | Platform | Download | Steps |
             |----------|----------|-------|
             | **macOS** | `BactoMate.dmg` | Open DMG → drag to Applications |
-            | **Windows** | `BactoMate-win64.zip` | Extract under your user folder → run `BactoMate.bat` |
+            | **Windows** | `BactoMate-win64.zip` | Extract under your user folder → run `Bactomate_custom.bat` |
 
             Use these assets for lab installs. GitHub also attaches **Source code (zip)**; that archive is the repository source for developers. See `INSTALL.txt` in the extracted folder. Lab Macs and PCs should use the DMG or Windows zip above.
 
@@ -114,7 +114,7 @@ jobs:
         shell: cmd
         run: |
           venv\Scripts\python.exe build\windows\build_windows_bundle.py
-          tar -acf dist\BactoMate-win64.zip -C dist\BactoMate .
+          tar -acf dist\BactoMate-win64.zip -C dist\Bactomate_custom .
 
       - name: Upload Windows zip to GitHub Release
         shell: bash

@@ -128,7 +128,7 @@ def test_root_launcher_is_the_strict_launcher():
     expected = (ROOT / "setup/windows" / ("launch_bundle.bat" if PORTABLE else "launch_strict.bat")).read_bytes()
     assert (ROOT / "launch_windows.bat").read_bytes() == expected
     if PORTABLE:
-        assert (ROOT / "BactoMate.bat").read_bytes() == expected
+        assert (ROOT / "Bactomate_custom.bat").read_bytes() == expected
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="requires Windows cmd.exe")
@@ -237,6 +237,7 @@ def test_custom_version_does_not_pose_as_the_original():
     bundle = (ROOT / "build/macos/build_app_bundle.sh").read_text(encoding="utf-8")
     window = (ROOT / "bactomate/gui/main_window.py").read_text(encoding="utf-8")
     assert "hu-berlin" not in bundle + window
+    assert 'APP_NAME="Bactomate_custom"' in bundle and "setWindowTitle('Bactomate_custom')" in window
     assert "Hallenga et al." in window and "Not an official release" in window
 
 
