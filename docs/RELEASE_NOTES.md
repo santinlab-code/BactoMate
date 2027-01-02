@@ -10,15 +10,15 @@ current behavior and [the manual](BACTOMATE_USER_MANUAL.md) describes its use.
 
 ## 2 January 2027 — clear origin, and Use GPU respected
 
-- The application, window title, About dialog and macOS identifier now say **Bactomate_custom**,
-  a modified version that is not an official release, and cite the original article. The app
-  file is now `Bactomate_custom.app`: it no longer replaces the original BactoMate. See
+- The window title, About dialog and Windows shortcut now say **Bactomate_custom**,
+  a modified version that is not an official release, and cite the original article. See
   [credits and licences](CREDITS_AND_LICENCES.md).
 - Unticking **Use GPU** now really uses the CPU with the Omnipose flow models. Omnipose 1.1.4 ignored
   it on Macs, so earlier "CPU" comparisons between a Mac and Windows compared GPU with CPU.
   On a Mac, segmentation with the box unticked is now slower.
-- The ready-to-run Windows ZIP and Mac DMG (`custom-2027.01.01`) are withdrawn from public
-  download until the licences of their components are clarified.
+- **Source code only.** Bactomate_custom is installed with Python 3.11, as before. The Windows ZIP
+  and Mac DMG of 2 January 2027 are withdrawn, and their build files removed, because of the
+  licences of their components.
 
 ## 1 January 2027 — correct segmentation engine and reproducible installation
 

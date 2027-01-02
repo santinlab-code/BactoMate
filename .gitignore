@@ -28,15 +28,8 @@ env/
 ENV/
 .venv
 
-# Build outputs (keep tracked packaging scripts under build/macos and build/windows)
-build/*
-!build/README.md
-!build/public_packaging.py
-!build/strip_dev_tree_for_main.sh
-!build/publish_paper_data_branch.sh
-!build/macos/**
-!build/windows/**
-!build/macos/*.sh
+# Build outputs
+build/
 
 # Nuitka
 *.build/
@@ -91,7 +84,7 @@ Logs/*
 *.backup
 nohup.out
 
-# Paper raw data (local staging only — published via build/publish_paper_data_branch.sh)
+# Paper raw data (local only)
 paper_data/
 
 # Compiled files

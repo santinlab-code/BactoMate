@@ -37,14 +37,14 @@ def test_rejects_other_versions(version):
     assert "3.11" in error
     assert "https://www.python.org/downloads/" in error
     assert "brew install python@3.11" in error
-    assert "BactoMate.dmg" in error
+    assert "dmg" not in error.lower()
 
 
 @pytest.mark.parametrize("name", ["miniconda3", "Miniconda3", "anaconda3", "Anaconda3"])
 def test_rejects_conda_prefix(name):
     error = check_python((3, 11), NORMAL_EXE, f"/Users/lab/{name}")
     assert error is not None
-    assert "BactoMate.dmg" in error
+    assert "dmg" not in error.lower()
 
 
 @pytest.mark.parametrize("name", ["miniconda3", "anaconda3"])

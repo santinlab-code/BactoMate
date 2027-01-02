@@ -19,9 +19,8 @@ REQUIRED_VERSION = (3, 11)
 CONDA_MARKERS = ("miniconda", "anaconda")
 
 _FIX = (
-    "  Fix: Install plain Python 3.11 from https://www.python.org/downloads/\n"
-    "       or run: brew install python@3.11\n"
-    "  Lab users can instead download BactoMate.dmg from the GitHub release."
+    "  Fix: Install plain Python 3.11 from https://www.python.org/downloads/release/python-3119/\n"
+    "       or run: brew install python@3.11"
 )
 
 

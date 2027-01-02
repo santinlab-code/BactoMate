@@ -44,7 +44,6 @@ final results and opens Analysis automatically. Start a different dataset with
 | [Custom changes (EN)](../MODIFICATIONS_BACTOMATE_EN.md) / [(FR)](../MODIFICATIONS_BACTOMATE_FR.md) | Current cumulative behavior, replacing the former running diary |
 | [Release notes](RELEASE_NOTES.md) | Custom milestones and test evidence |
 | [Script reference](../bactomate/scripts/README.md) | CLI tasks, model diagnostics and GUI backends |
-| [Packaging](../build/README.md) | Build a custom macOS/Windows distribution |
 | [Paper data](PAPER_DATA.md) | Upstream research data and attribution |
 
 The retired French topic guides have been replaced by the English files linked

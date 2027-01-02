@@ -2,9 +2,8 @@
 
 Use **BactoMate_Custom_New-Analyses** from
 [santinlab-code/BactoMate](https://github.com/santinlab-code/BactoMate/tree/BactoMate_Custom_New-Analyses).
-Updated 3 November 2026. The earlier V1/Analyses branches are removed. Upstream
-release apps may not contain this custom code; install this branch's source or a
-bundle explicitly built from it.
+Updated 2 January 2027. The earlier V1/Analyses branches are removed. The
+apps of the original project do not contain this custom code: install this branch's source.
 
 ## Choose the folder and interpreter
 
@@ -113,7 +112,6 @@ repairs. Do not upgrade scientific/backend dependencies indiscriminately.
 | `setup/windows/` | Installer, launcher templates, constraints and dependency repairs |
 | `setup/apply_all_patches.py` | Shared Omnipose/Cellpose compatibility patches |
 | `setup/dev/` | Optional developer diagnostics |
-| `build/` | Native app/bundle packaging; not required for source launch |
 
 After installation follow [the acceptance guide](../GUIDE_TEST_BACTOMATE_EN.md).
 The [user manual](../docs/BACTOMATE_USER_MANUAL.md) covers the complete workflow.

@@ -68,8 +68,16 @@ Use `python main.py --version` plus `git rev-parse HEAD` to record custom proven
 
 `generate_bactomate_pdf` is the legacy GUI brochure generator; it does **not**
 compile the current Markdown manual. It is not the source for docs/BactoMate.pdf.
-The current PDF edition is generated from docs/BACTOMATE_USER_MANUAL.md; the exact
-Pandoc command is in [packaging](../../build/README.md#documentation-pdf).
+The current PDF edition is generated from docs/BACTOMATE_USER_MANUAL.md; to
+rebuild it, with Pandoc, XeLaTeX and DejaVu Sans installed:
+
+```bash
+cd docs
+pandoc BACTOMATE_USER_MANUAL.md -o BactoMate.pdf \
+  --pdf-engine=xelatex --toc -V mainfont="DejaVu Sans" \
+  -V monofont="DejaVu Sans Mono" -V geometry:margin=20mm \
+  -V fontsize=10pt -V colorlinks=true
+```
 
 Analysis figure bundles include standalone reproduce.py, reproduce.R and reproduce.m.
 Run these from the bundle directory with their listed dependencies. They redraw

@@ -22,63 +22,67 @@ This repository documents the laboratory customizations built on BactoMate 2.9.5
 The former `BactoMate_Custom_V1` and `BactoMate_Custom_Analyses` branches were
 removed from GitHub. Use this active branch for installation and further work.
 The package may still report version `2.9.5`; record the Git commit to identify
-this custom build. Documentation updated on **5 November 2026**; see the branch commit for the custom revision.
+this custom build. Documentation updated on **2 January 2027**; see the branch commit for the custom revision.
 
 ## Install this custom version
 
-### Ready-to-run version
+Bactomate_custom runs on Python, from its source code. There is no ready-made app, and the apps
+of the original BactoMate project do not contain these custom features.
 
-The Windows ZIP and Mac DMG are not publicly available for now: the licences of two components
-they contain must be clarified first (see [credits and licences](docs/CREDITS_AND_LICENCES.md)).
-Apps from the original BactoMate project do not contain these custom features.
+You need an Internet connection, about 10 GB of free space and 10 to 30 minutes, once.
 
-### From source
+| Computer | Needed |
+| --- | --- |
+| Mac | Apple Silicon (M1 or later), macOS 14.4 or later |
+| Windows | Windows 10 or 11, 64-bit, and the [Microsoft VC++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) |
+| Both | **Python 3.11** from [python.org](https://www.python.org/downloads/release/python-3119/) (not Conda, not another version) |
+
+**1. Get the code.** [Download the ZIP](https://github.com/santinlab-code/BactoMate/archive/refs/heads/BactoMate_Custom_New-Analyses.zip),
+extract it, rename the folder that contains `main.py` to `BactoMate_custom`, and put it in its
+final place: your home folder on a Mac, `C:\BactoMate_custom` on Windows. Or, with Git:
 
 ```bash
 git clone --branch BactoMate_Custom_New-Analyses --single-branch \
   https://github.com/santinlab-code/BactoMate.git BactoMate_custom
-cd BactoMate_custom
 ```
 
-Without Git, [download the branch ZIP](https://github.com/santinlab-code/BactoMate/archive/refs/heads/BactoMate_Custom_New-Analyses.zip),
-extract it, and rename the extracted folder `BactoMate_custom` if desired.
-Keep the folder containing `main.py`, `requirements.txt` and `launch_gui.sh`.
+**2. Install, then start.**
 
 ### macOS
 
-Use Python 3.11 and open Terminal in that folder:
+In Terminal:
 
 ```bash
+cd ~/BactoMate_custom
 chmod +x setup/macos/*.sh launch_gui.sh
 ./setup/macos/install.sh
 ./launch_gui.sh
 ```
 
-If the folder is directly under your home directory, subsequent launches are:
+Next times, only:
 
 ```bash
 cd ~/BactoMate_custom
 ./launch_gui.sh
 ```
 
-Create the virtual environment in its final folder. Moving a `venv` from an old
-installation can leave absolute paths pointing to the old code. Recreate it with
-the installer after moving/replacing the project. See [setup](setup/README.md).
-
 ### Windows
 
-Use 64-bit Python 3.11 and a short, user-writable folder such as `C:\BactoMate`.
+Double-click `install_windows.bat`, wait for "Install complete", then open `launch_windows.bat` or
+the `Bactomate_custom` shortcut on the desktop. See the
+[Windows guide](docs/INSTALL_AND_LAUNCH_windows.md) if something blocks.
+
 **Installations made before January 2027 must be redone:** they could contain an old
 segmentation engine that misses most bacteria ([details](docs/RELEASE_NOTES.md)).
-In Command Prompt:
 
-```bat
-setup\windows\install.bat
-launch_windows.bat
-```
+### Update, move, or get help
 
-See the [Windows guide](docs/INSTALL_AND_LAUNCH_windows.md) for runtime requirements
-and dependency repairs. GPU acceleration is optional; CPU processing is supported.
+- **Update:** download the new ZIP into a new folder and install again. With Git, run
+  `git pull --ff-only`, then the installer. Keep your images and results outside this folder.
+- **Move:** do not move or rename the folder after installing. If you did, run the installer again.
+- **Help:** open an [Issue](https://github.com/santinlab-code/BactoMate/issues) with the version
+  shown in Help > About, what you did and the latest file of the `Logs` folder.
+  More detail in [setup](setup/README.md).
 
 ## Current workflow
 

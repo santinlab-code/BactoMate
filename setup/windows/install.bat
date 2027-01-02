@@ -299,7 +299,7 @@ echo   Smoke test OK.
 echo.
 
 :: Step 8: strict launchers + shortcut
-echo [Step 8/8] Creating launch_windows.bat and BactoMate.lnk...
+echo [Step 8/8] Creating launch_windows.bat and Bactomate_custom.lnk...
 copy /y "%WIN_DIR%launch_strict.bat" "%ROOT%\launch_windows.bat" >nul
 if exist "%ROOT%\launch_windows.bat" (
     echo   Created: "%ROOT%\launch_windows.bat" ^(strict venv-only launcher^)
@@ -307,13 +307,13 @@ if exist "%ROOT%\launch_windows.bat" (
     echo [WARNING] Could not write launch_windows.bat.
 )
 "%PYEXE%" "%WIN_DIR%create_launcher_assets.py"
-if exist "%ROOT%\BactoMate.lnk" (
-    echo   Created: "%ROOT%\BactoMate.lnk" ^(BactoMate logo - use this to launch^)
+if exist "%ROOT%\Bactomate_custom.lnk" (
+    echo   Created: "%ROOT%\Bactomate_custom.lnk" ^(BactoMate logo - use this to launch^)
 ) else (
-    echo [WARNING] Could not create BactoMate.lnk shortcut. Use launch_windows.bat to start.
+    echo [WARNING] Could not create Bactomate_custom.lnk shortcut. Use launch_windows.bat to start.
 )
-if exist "%USERPROFILE%\Desktop\BactoMate.lnk" (
-    echo   Created desktop shortcut: "%USERPROFILE%\Desktop\BactoMate.lnk"
+if exist "%USERPROFILE%\Desktop\Bactomate_custom.lnk" (
+    echo   Created desktop shortcut: "%USERPROFILE%\Desktop\Bactomate_custom.lnk"
 ) else (
     echo [INFO] Desktop shortcut not created ^(Desktop folder may be redirected^).
 )
@@ -321,11 +321,8 @@ echo.
 echo ========== Install complete ==========
 echo BactoMate uses only: %PYEXE%
 echo Install log: %INSTALL_LOG%
-echo Run by double-clicking BactoMate.lnk or launch_windows.bat:
-echo   %ROOT%\BactoMate.lnk
+echo Run by double-clicking Bactomate_custom.lnk or launch_windows.bat:
+echo   %ROOT%\Bactomate_custom.lnk
 echo   %ROOT%\launch_windows.bat
-echo.
-echo To build a portable folder for other PCs ^(no separate Python install^):
-echo   build\windows\build_windows_bundle.bat
 echo.
 pause

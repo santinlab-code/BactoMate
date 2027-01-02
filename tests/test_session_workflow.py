@@ -162,3 +162,12 @@ def test_batch_handoff_reads_final_merged_workbooks_across_samples(tmp_path,qapp
     finally:
         if window.figure_analysis_tab.catalog_worker is not None:window.figure_analysis_tab.catalog_worker.wait()
         window.close()
+
+
+def test_column_fit_ignores_a_table_closed_in_the_meantime(qapp):
+    from PyQt6 import sip
+    from PyQt6.QtWidgets import QTableWidget
+    from bactomate.gui.foci_filter_pipeline import fit_foci_table_columns
+    table=QTableWidget(1,1)
+    sip.delete(table)
+    fit_foci_table_columns(table)

@@ -1511,6 +1511,9 @@ def fit_foci_table_columns(table) -> None:
 
     if not isinstance(table, QTableWidget):
         return
+    from PyQt6 import sip
+    if sip.isdeleted(table):  # Callers delay this by one event loop turn; the window may be closed.
+        return
     hdr = table.horizontalHeader()
     n_cols = int(table.columnCount())
     if hdr is None or n_cols <= 0:

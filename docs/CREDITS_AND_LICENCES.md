@@ -34,9 +34,10 @@ Also cite the segmentation, foci or tracking method that you used.
 
 Downloaded models can have their own conditions: check them before any commercial use.
 
-## Ready-to-run packages
+## Why there is no ready-made app
 
-A Windows ZIP or Mac DMG contains all these components. The GPL (PyQt6 and the
-CZI and LIF readers) does not allow added restrictions, and the Omnipose licence adds one (noncommercial use). Distributing both in one
-package is therefore questionable, and the packages are not public until this is clarified.
+An app file would contain all these components. The GPL (PyQt6 and the CZI and LIF readers) does
+not allow added restrictions, and the Omnipose licence adds one (noncommercial use), so
+distributing them together is questionable. Bactomate_custom is a research tool for the lab and
+its colleagues, and is shared as source code only.
 Installing from source is different: each user obtains the components from their own publishers.

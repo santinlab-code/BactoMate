@@ -1,13 +1,12 @@
 # Install and launch the custom branch on Windows
 
-Current branch: **BactoMate_Custom_New-Analyses**. Updated 1 January 2027.
+Current branch: **BactoMate_Custom_New-Analyses**. Updated 2 January 2027.
 [Setup overview](../setup/README.md) · [Acceptance tests](../GUIDE_TEST_BACTOMATE_EN.md)
 
 ## Install from this branch
 
-An upstream `BactoMate-win64.zip` release may not contain the custom functions.
-Use this branch's source ZIP/clone, or a portable build explicitly produced from
-it. The automatic GitHub source archive is code, not a bundled Python application.
+Bactomate_custom is installed from its source code. The `BactoMate-win64.zip` of the original
+project does not contain the custom functions.
 
 Requirements: Windows 10/11 x64, plain **Python 3.11 x64** from python.org with
 its `py` launcher, and the [Microsoft VC++ Redistributable x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
@@ -111,15 +110,6 @@ venv\Scripts\python.exe main.py
 
 Do not create over an environment you need to preserve. For source updates use
 a clean Git pull on the active branch or a new ZIP folder and its new venv.
-
-## Custom portable bundles
-
-Maintainers can build a Windows portable folder/ZIP from this branch on Windows;
-see [packaging](../build/README.md). A delivered portable build includes its own
-runtime. Extract the whole folder and launch its `Bactomate_custom.bat`, keeping the
-contents together. Do not run the source installer inside a portable distribution.
-Test that its recorded commit matches the intended custom revision; a generic
-upstream release filename is not evidence of that match.
 
 ## Segmentation update of 3 November 2026
 

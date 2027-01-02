@@ -107,9 +107,8 @@ if [ -z "$PYTHON_CMD" ]; then
         REASON="$(printf '%s\n' "$FIRST_VERIFY_ERROR" | head -n 1) (checked: ${CHECKED_PATHS[*]})"
     else
         echo "Python 3.11 was not found on PATH or in the python.org / Homebrew install locations."
-        echo "  Fix: Install plain Python 3.11 from https://www.python.org/downloads/"
+        echo "  Fix: Install plain Python 3.11 from https://www.python.org/downloads/release/python-3119/"
         echo "       or run: brew install python@3.11"
-        echo "  Lab users can instead download BactoMate.dmg from the GitHub release."
         REASON="Python 3.11 was not found"
     fi
     exit 1

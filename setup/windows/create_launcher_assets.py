@@ -1,5 +1,5 @@
 """
-Create Windows launcher assets: img/BactoMate.ico and BactoMate.lnk shortcut.
+Create Windows launcher assets: img/BactoMate.ico and Bactomate_custom.lnk shortcut.
 
 .bat files cannot carry a custom icon in Explorer; the shortcut uses the logo so
 double-click looks like launching an app. Run from install_windows.bat step 7.
@@ -38,10 +38,10 @@ def ensure_shortcut(
     ico: Path | None,
     *,
     lnk_path: Path | None = None,
-    description: str = "Launch BactoMate",
+    description: str = "Launch Bactomate_custom",
 ) -> Path | None:
     bat = root / "launch_windows.bat"
-    lnk = lnk_path if lnk_path is not None else root / "BactoMate.lnk"
+    lnk = lnk_path if lnk_path is not None else root / "Bactomate_custom.lnk"
     if not bat.is_file():
         print(f"[WARN] Launcher not found: {bat}", file=sys.stderr)
         return None
@@ -84,8 +84,8 @@ def ensure_desktop_shortcut(root: Path, ico: Path | None) -> Path | None:
     return ensure_shortcut(
         root,
         ico,
-        lnk_path=desktop / "BactoMate.lnk",
-        description="Launch BactoMate",
+        lnk_path=desktop / "Bactomate_custom.lnk",
+        description="Launch Bactomate_custom",
     )
 
 
@@ -100,7 +100,7 @@ def _ensure_shortcut_powershell(
     lnk: Path,
     ico: Path | None,
     *,
-    description: str = "Launch BactoMate",
+    description: str = "Launch Bactomate_custom",
 ) -> Path | None:
     import subprocess
 
@@ -125,7 +125,7 @@ $s.Save()
             text=True,
         )
     except (OSError, subprocess.CalledProcessError) as exc:
-        print(f"[WARN] Could not create BactoMate.lnk: {exc}", file=sys.stderr)
+        print(f"[WARN] Could not create Bactomate_custom.lnk: {exc}", file=sys.stderr)
         return None
     return lnk if lnk.is_file() else None
 

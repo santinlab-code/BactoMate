@@ -3,13 +3,17 @@
 Updated **2 January 2027**. Items are ordered by expected benefit, not by date.
 What is already delivered is in the [release notes](RELEASE_NOTES.md).
 
+## Purpose
+
+A research tool for SantinLab first, then for the colleagues of the department who want it. It is
+installed from source with Python 3.11. No app file (DMG or ZIP) and no commercial use are planned.
+
 ## To decide
 
 | Topic | Current state | Options and trade-offs |
 | --- | --- | --- |
 | CPU speed on Windows | Segmentation uses one CPU thread, chosen in November while investigating a stall on one Windows PC. With the correct engine, a synthetic 1024² image took 15.0 s with one thread and 5.5 s with four (Linux), with identical masks. | Use several threads by default (faster, but the original stall must be retested on that PC), add an opt-in setting (safest), or keep one thread. |
 | NVIDIA cards not used by Omnipose | omnipose 1.1.4 swaps two arguments, so it asks for an invalid CUDA device and falls back to the CPU even when **Use GPU** is ticked (read in the code, not yet run on an NVIDIA computer). Unticking the box is fixed. | Pass the CUDA device explicitly: faster, but the masks must first be compared with the CPU on a real NVIDIA computer. |
-| Ready-to-run packages | They contain PyQt6 and the CZI and LIF readers (GPL v3), and Omnipose (noncommercial only), see [credits and licences](CREDITS_AND_LICENCES.md). | Get legal advice, replace PyQt6 with PySide6 (LGPL, a large change to test everywhere) and leave out the CZI and LIF readers, or distribute source only. |
 | Cellpose 4.3 | See below. | Stay on 4.2 (current choice) or offer `cpsam_v2` as an additional model. |
 | Model files from other people | Some paths open `.pth` files with `weights_only=False`, which can run code contained in the file. Only open models from people you trust. | Restrict loading to weights. Very old or unusual custom checkpoints could stop loading. |
 

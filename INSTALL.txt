@@ -10,16 +10,18 @@ https://github.com/santinlab-code/BactoMate
 Branch ZIP:
 https://github.com/santinlab-code/BactoMate/archive/refs/heads/BactoMate_Custom_New-Analyses.zip
 
-Extract the entire source folder. Use Python 3.11. Upstream release apps may not
-contain this custom code; install from this branch or use a build made from it.
+Extract the entire source folder. Use Python 3.11:
+https://www.python.org/downloads/release/python-3119/
+There is no ready-made app. The apps of the original BactoMate project do not
+contain this custom code.
 
 macOS (Terminal in the folder containing main.py):
   chmod +x setup/macos/*.sh launch_gui.sh
   ./setup/macos/install.sh
   ./launch_gui.sh
 
-Windows (64-bit Python 3.11, Command Prompt in the project folder):
-  setup\windows\install.bat
+Windows (64-bit Python 3.11): double-click
+  install_windows.bat
   launch_windows.bat
 
 On Windows use a short folder path, for example C:\BactoMate.
