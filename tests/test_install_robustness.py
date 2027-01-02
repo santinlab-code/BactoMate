@@ -214,9 +214,30 @@ def test_model_weights_are_loaded_whatever_the_checkpoint_layout(tmp_path, layou
     path = tmp_path / "my_model.pth"
     torch.save(saved, path)
     model = load_cellpose_segmentation_model(gpu=False, loader_path=path, pretrained_path=path)
-    # omnipose 1.1.4 uses the GPU of a Mac even with gpu=False: compare the values on the CPU.
-    network = {k.replace("module.", ""): v.cpu() for k, v in model.cp.net.state_dict().items()}
+    assert str(model.device) == str(model.cp.device) == "cpu" and not model.gpu and not model.cp.gpu
+    assert {v.device.type for v in model.cp.net.state_dict().values()} == {"cpu"}
+    network = {k.replace("module.", ""): v for k, v in model.cp.net.state_dict().items()}
     assert all(torch.equal(network[k], v) for k, v in weights.items() if k in network)
+
+
+def test_use_gpu_unticked_means_cpu_even_when_a_gpu_works(monkeypatch):
+    """omnipose 1.1.4 ignores gpu=False on a Mac; "meta" stands in for the GPU here."""
+    torch = pytest.importorskip("torch")
+    import bactomate.gui.patches  # noqa: F401
+    from bactomate.gui.omnipose_utils import bootstrap_cellpose_omni_for_bactomate, load_cellpose_segmentation_model
+    bootstrap_cellpose_omni_for_bactomate()
+    from cellpose_omni import core
+    monkeypatch.setattr(core, "get_device", lambda *args, **kwargs: (torch.device("meta"), True))
+    path = ROOT / "omnipose_pretrained/bact_phase_omnitorch_0"
+    model = load_cellpose_segmentation_model(gpu=False, loader_path=path, model_type="bact_phase_omni")
+    assert model.cp.device.type == "cpu" and not model.cp.gpu
+
+
+def test_custom_version_does_not_pose_as_the_original():
+    bundle = (ROOT / "build/macos/build_app_bundle.sh").read_text(encoding="utf-8")
+    window = (ROOT / "bactomate/gui/main_window.py").read_text(encoding="utf-8")
+    assert "hu-berlin" not in bundle + window
+    assert "Hallenga et al." in window and "Not an official release" in window
 
 
 def test_installed_engine_segments_bacteria():

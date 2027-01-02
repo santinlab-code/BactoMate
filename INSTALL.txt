@@ -1,10 +1,10 @@
 BactoMate Custom — source installation
 ======================================
 
-Simplest: the ready-to-run version for Windows or Mac needs no Python:
-https://github.com/santinlab-code/BactoMate/releases/tag/custom-2027.01.01
+Modified version of BactoMate (Hallenga et al. 2026), not an official release.
+Credits, citation and licences: docs/CREDITS_AND_LICENCES.md
 
-To install from source, use branch BactoMate_Custom_New-Analyses from:
+Use branch BactoMate_Custom_New-Analyses from:
 https://github.com/santinlab-code/BactoMate
 
 Branch ZIP:

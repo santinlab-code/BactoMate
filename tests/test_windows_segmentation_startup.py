@@ -57,12 +57,13 @@ def test_local_model_load_has_sizing_metadata_before_the_backend_can_download(tm
     from bactomate.gui import omnipose_utils
     models = ModuleType('cellpose_omni.models')
     models.MODEL_DIR = tmp_path/'upstream-cache'
-    result = object()
+    result = SimpleNamespace(gpu=True)
     def load(**kwargs):
         path = models.MODEL_DIR/'size_bact_phase_omnitorch_0.npy'
         assert path.is_file(), 'A missing size file would trigger an upstream network request'
         assert np.load(path, allow_pickle=True).item()['diam_mean'] == 30.
         assert kwargs['gpu'] is False and kwargs['omni'] is True
+        assert str(kwargs['device']) == 'cpu'
         return result
     models.Cellpose = load
     package = ModuleType('cellpose_omni');package.models = models

@@ -282,7 +282,7 @@ class MainWindow(QMainWindow):
         self._schedule(0, lambda : patch_all_combo_popups(self))
 
     def init_ui(self) -> None:
-        self.setWindowTitle('BactoMate')
+        self.setWindowTitle('BactoMate Custom')
 
         def _ensure_model_dirs() -> None:
             try:
@@ -1351,7 +1351,7 @@ class MainWindow(QMainWindow):
         """Minimal menu bar: app menu (About, Minimize, Quit), File, Help. On macOS the first menu is the app menu and shows the app name once."""
         menubar = self.menuBar()
         app_menu = menubar.addMenu('' if sys.platform == 'darwin' else 'BactoMate')
-        about_action = QAction('About BactoMate', self)
+        about_action = QAction('About BactoMate Custom', self)
         about_action.triggered.connect(self._show_about)
         app_menu.addAction(about_action)
         app_menu.addSeparator()
@@ -1426,7 +1426,7 @@ class MainWindow(QMainWindow):
         except Exception:
             version = '2.8.8'
         from bactomate.build_info import build_id
-        show_message_dialog(self, 'About BactoMate', f'BactoMate – bacteria time-lapse batch processing and analysis.\n\nVersion {version}\nCustom build: {build_id()}\n\nDocumentation: Help → User manual.', kind='info')
+        show_message_dialog(self, 'About BactoMate Custom', f'BactoMate Custom – modified version by SantinLab (CNRS, Toulouse).\nNot an official release of the BactoMate authors.\n\nBased on BactoMate {version}\nCustom build: {build_id()}\n\nOriginal BactoMate: Hallenga et al. 2026, bioRxiv, doi.org/10.64898/2026.08.06.743177\ngithub.com/Molinfect/BactoMate\nPlease cite the original article.\n\nDocumentation: Help → User manual.', kind='info')
 
     def _check_environment(self) -> None:
         """Run environment check and show result in a dialog and in the log."""
@@ -1606,11 +1606,11 @@ def main() -> None:
         app = QApplication(sys.argv)
         _mark('after_QApplication')
         app.setApplicationName('BactoMate')
-        app.setApplicationDisplayName('BactoMate')
+        app.setApplicationDisplayName('BactoMate Custom')
         single_instance_server = None
         window_ref: list[QMainWindow | None] = [None]
         if sys.platform == 'darwin':
-            server_name = 'de.hu-berlin.bactomate.single-instance'
+            server_name = 'io.github.santinlab-code.bactomate-custom.single-instance'
             if _notify_existing_macos_instance(server_name):
                 log.info('Existing BactoMate instance activated; exiting duplicate launch.')
                 sys.exit(0)

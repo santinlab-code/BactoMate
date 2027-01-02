@@ -8,12 +8,16 @@ commits, not newly assigned upstream release numbers. These notes consolidate
 the custom history; [the change summary](../MODIFICATIONS_BACTOMATE_EN.md) defines
 current behavior and [the manual](BACTOMATE_USER_MANUAL.md) describes its use.
 
-## 2 January 2027 — ready-to-run Windows and macOS versions
+## 2 January 2027 — clear origin, and Use GPU respected
 
-[Version `custom-2027.01.01`](https://github.com/santinlab-code/BactoMate/releases/tag/custom-2027.01.01), built from commit `1bbccf5`, needs no Python.
-The full test suite passes in the Windows ZIP on a second computer, and in the macOS app
-copied from the DMG on the Mac that built it. Not tested: NVIDIA cards (the ZIP uses the CPU)
-and the affinity model, which is downloaded at first use.
+- The application, window title, About dialog and macOS identifier now say **BactoMate Custom**,
+  a modified version that is not an official release, and cite the original article. See
+  [credits and licences](CREDITS_AND_LICENCES.md).
+- Unticking **Use GPU** now really uses the CPU with the Omnipose flow models. Omnipose 1.1.4 ignored
+  it on Macs, so earlier "CPU" comparisons between a Mac and Windows compared GPU with CPU.
+  On a Mac, segmentation with the box unticked is now slower.
+- The ready-to-run Windows ZIP and Mac DMG (`custom-2027.01.01`) are withdrawn from public
+  download until the licences of their components are clarified.
 
 ## 1 January 2027 — correct segmentation engine and reproducible installation
 

@@ -1,3 +1,14 @@
+> [!IMPORTANT]
+> **This is a modified version of BactoMate. The original BactoMate was created by**
+> **L. Hallenga, S. Fornoff, M. Pesch, D. Kohlheyer, S. Ahmad, J. Hör, M. Erhardt and P. F. Popp.**
+>
+> - **Original application: [github.com/Molinfect/BactoMate](https://github.com/Molinfect/BactoMate)**
+> - **Original article, to cite: [Hallenga et al. 2026, bioRxiv](https://doi.org/10.64898/2026.08.06.743177)**
+>
+> The changes were made by SantinLab (CNRS, Toulouse) for its own needs. This is not an official
+> release, and the BactoMate authors are not responsible for it. Report problems with this version
+> [here](https://github.com/santinlab-code/BactoMate/issues), not to them.
+
 # BactoMate Custom
 
 BactoMate Custom is a bacterial microscopy workflow for conversion, segmentation,
@@ -12,19 +23,13 @@ this custom build. Documentation updated on **5 November 2026**; see the branch 
 
 ## Install this custom version
 
-### Ready-to-run version (simplest, no Python needed)
+### Ready-to-run version
 
-**[Download BactoMate Custom for Windows or Mac](https://github.com/santinlab-code/BactoMate/releases/tag/custom-2027.01.01)**
-
-- **Mac:** Apple Silicon (M1 or later), macOS 14.4 or later: `BactoMate-Custom-macOS.dmg`.
-- **Windows:** 10/11, 64-bit, computes on the CPU: `BactoMate-Custom-win64.zip`.
-
-The computer shows a security warning the first time; the download page explains what to do.
+The Windows ZIP and Mac DMG are not publicly available for now: the licences of two components
+they contain must be clarified first (see [credits and licences](docs/CREDITS_AND_LICENCES.md)).
 Apps from the original BactoMate project do not contain these custom features.
 
 ### From source
-
-For an NVIDIA graphics card, for development, or for changes newer than the download above.
 
 ```bash
 git clone --branch BactoMate_Custom_New-Analyses --single-branch \
@@ -115,7 +120,15 @@ This work builds on [upstream BactoMate](https://github.com/Molinfect/BactoMate)
 [Omnipose](https://omnipose.readthedocs.io/), [Cellpose](https://cellpose.readthedocs.io/)
 and [Trackastra](https://github.com/weigertlab/trackastra). The figure workflow is
 inspired by [MicrobeJ](https://pmc.ncbi.nlm.nih.gov/articles/PMC5010025/); it does not
-run the Fiji plugin. See the upstream project for its citation and paper data,
-and [docs/PAPER_DATA.md](docs/PAPER_DATA.md) for data access.
+run the Fiji plugin. See [docs/PAPER_DATA.md](docs/PAPER_DATA.md) for data access.
 
-License: MIT; see [LICENSE](LICENSE).
+**If you use this version, cite the original BactoMate article**, and state that you used
+BactoMate Custom with its commit (Help > About):
+
+Hallenga, L., Fornoff, S., Pesch, M., Kohlheyer, D., Ahmad, S., Hör, J., Erhardt, M., Popp, P. F.
+(2026). *BactoMate: an integrated platform for reproducible bacterial microscopy analysis*.
+bioRxiv, [10.64898/2026.08.06.743177](https://doi.org/10.64898/2026.08.06.743177).
+
+License: MIT, as the original; see [LICENSE](LICENSE). The components it installs have their own
+licences, and Omnipose is for noncommercial use only: see
+[credits and licences](docs/CREDITS_AND_LICENCES.md).

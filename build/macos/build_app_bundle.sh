@@ -336,17 +336,17 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>BactoMate</string>
+    <string>BactoMate Custom</string>
     <key>CFBundleExecutable</key>
     <string>BactoMate</string>
     <key>CFBundleIconFile</key>
     <string>BactoMate.icns</string>
     <key>CFBundleIdentifier</key>
-    <string>de.hu-berlin.bactomate</string>
+    <string>io.github.santinlab-code.bactomate-custom</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>BactoMate</string>
+    <string>BactoMate Custom</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

@@ -1,3 +1,8 @@
+**Modified version of [BactoMate](https://github.com/Molinfect/BactoMate), not an official release of
+its authors.** Please cite the original article: Hallenga et al. 2026, bioRxiv,
+[10.64898/2026.08.06.743177](https://doi.org/10.64898/2026.08.06.743177).
+[Credits and licences](https://github.com/santinlab-code/BactoMate/blob/BactoMate_Custom_New-Analyses/docs/CREDITS_AND_LICENCES.md).
+
 Ready-to-run BactoMate Custom, built from commit `@COMMIT@` of `BactoMate_Custom_New-Analyses`.
 No Python installation is needed.
 

@@ -11,10 +11,6 @@ checks validate behavior; biological detection accuracy needs separate review.
 
 ## 1. Install the correct branch
 
-Simplest: the [ready-to-run version](https://github.com/santinlab-code/BactoMate/releases/tag/custom-2027.01.01)
-for Windows or Mac, without Python. Then go straight to part 2. Otherwise, install
-from source:
-
 [Clone or download the active branch](README.md#install-this-custom-version).
 Upstream release apps do not guarantee these customizations. The former V1 and
 Analyses branches have been removed. Use Python 3.11 and create a venv at the

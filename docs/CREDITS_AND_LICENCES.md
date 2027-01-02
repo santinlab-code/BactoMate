@@ -1,0 +1,41 @@
+# Credits and licences
+
+Checked **2 January 2027**. This page is information, not legal advice.
+
+## Original work
+
+BactoMate was created by its authors, in the
+[Molinfect/BactoMate](https://github.com/Molinfect/BactoMate) repository, under the MIT licence.
+BactoMate Custom is a modified version of BactoMate 2.9.5 (commit `2dfd181`), made by SantinLab.
+It is not an official release and is not endorsed by the authors. Their copyright notice is kept
+in [LICENSE](../LICENSE). What was changed is listed in the
+[change summary](../MODIFICATIONS_BACTOMATE_EN.md).
+
+Please cite:
+
+Hallenga, L., Fornoff, S., Pesch, M., Kohlheyer, D., Ahmad, S., Hör, J., Erhardt, M., Popp, P. F.
+(2026). *BactoMate: an integrated platform for reproducible bacterial microscopy analysis*.
+bioRxiv, [10.64898/2026.08.06.743177](https://doi.org/10.64898/2026.08.06.743177).
+
+The preprint itself is marked "no reuse": its text and figures must not be copied.
+
+## Main components
+
+Also cite the segmentation, foci or tracking method that you used.
+
+| Component | Licence stated in the package |
+| --- | --- |
+| BactoMate and the custom changes | MIT |
+| PyQt6 (interface) | GPL v3 |
+| Qt libraries (PyQt6-Qt6) | LGPL v3 |
+| Omnipose 1.1.4 | Omnipose NonCommercial License, University of Washington: **noncommercial use only** |
+| cellpose-omni, Cellpose, Trackastra, Spotiflow | BSD |
+
+Downloaded models can have their own conditions: check them before any commercial use.
+
+## Ready-to-run packages
+
+A Windows ZIP or Mac DMG contains all these components. The GPL does not allow added
+restrictions, and the Omnipose licence adds one (noncommercial use). Distributing both in one
+package is therefore questionable, and the packages are not public until this is clarified.
+Installing from source is different: each user obtains the components from their own publishers.

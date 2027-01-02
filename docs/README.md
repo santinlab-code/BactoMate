@@ -9,7 +9,7 @@ Only the testing guide and consolidated change summary also have French editions
 
 | Document | Use it for |
 | --- | --- |
-| [Ready-to-run download](https://github.com/santinlab-code/BactoMate/releases/tag/custom-2027.01.01) | Windows ZIP and Mac DMG, no Python needed |
+| [Credits and licences](CREDITS_AND_LICENCES.md) | Original authors, citation, component licences |
 | [Project README](../README.md) | Correct branch, ZIP/clone and first launch |
 | [Setup](../setup/README.md) | Python 3.11, macOS/Windows, venv updates and repairs |
 | [Windows installation](INSTALL_AND_LAUNCH_windows.md) | Windows prerequisites and dependency troubleshooting |

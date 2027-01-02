@@ -15,6 +15,10 @@ build. Packaging is separate from updating this branch's source/docs on GitHub.
 
 ## Automatic build of this branch
 
+**Do not publish a package for now**, and do not start this build: while it runs, GitHub keeps the
+ZIP for 5 days where any signed-in user can download it. See
+[credits and licences](../docs/CREDITS_AND_LICENCES.md).
+
 The `portable-builds.yml` workflow builds both packages, tests each one on another computer
 than the one that built it, and attaches them to a **draft** GitHub release. To start it, write
 a new version name in `build/portable_release.txt`, commit and push. Nothing else starts it, so

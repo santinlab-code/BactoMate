@@ -561,8 +561,17 @@ def load_cellpose_segmentation_model(
 
     from bactomate.gui.omnipose_pretrained_cache import ensure_bacterial_size_fallback
     ensure_bacterial_size_fallback(models.MODEL_DIR)
+    cpu = None
+    if not gpu:
+        # omnipose 1.1.4 swaps two arguments in Cellpose.__init__ and uses the GPU of a Mac
+        # even with gpu=False. An explicit device is respected.
+        import torch
+        cpu = torch.device("cpu")
     try:
-        return models.Cellpose(gpu=gpu, pretrained_model=prepared, omni=load_omni)
+        model = models.Cellpose(gpu=gpu, pretrained_model=prepared, omni=load_omni, device=cpu)
+        if not gpu:
+            model.gpu = False
+        return model
     except TypeError:
         # Unpatched cellpose_omni Cellpose wrapper has no pretrained_model= kwarg.
         if uses_affinity_architecture(model_type=model_type, loader_path=prepared):
