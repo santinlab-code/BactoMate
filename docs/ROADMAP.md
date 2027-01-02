@@ -33,8 +33,9 @@ models based on Segment Anything (Cellpose-SAM) and DINOv3.
 
 1. **Test on real computers:** Windows with and without an NVIDIA GPU, macOS on Apple
    Silicon, with real ND2 files. CI has no GPU and uses drawn bacteria.
-2. **Feedback channel:** GitHub Issues are disabled on this repository
-   (Settings → General → Features → Issues). Ask testers for the build shown in Help → About.
+2. **Feedback:** testers report problems in
+   [GitHub Issues](https://github.com/santinlab-code/BactoMate/issues), with the build shown in
+   Help → About, what they did and the latest log.
 
 ## Later
 
