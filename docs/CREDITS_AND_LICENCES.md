@@ -27,6 +27,7 @@ Also cite the segmentation, foci or tracking method that you used.
 | --- | --- |
 | BactoMate and the custom changes | MIT |
 | PyQt6 (interface) | GPL v3 |
+| bioio-czi, aicspylibczi (Zeiss CZI files), readlif (Leica LIF files) | GPL v3 |
 | Qt libraries (PyQt6-Qt6) | LGPL v3 |
 | Omnipose 1.1.4 | Omnipose NonCommercial License, University of Washington: **noncommercial use only** |
 | cellpose-omni, Cellpose, Trackastra, Spotiflow | BSD |
@@ -35,7 +36,7 @@ Downloaded models can have their own conditions: check them before any commercia
 
 ## Ready-to-run packages
 
-A Windows ZIP or Mac DMG contains all these components. The GPL does not allow added
-restrictions, and the Omnipose licence adds one (noncommercial use). Distributing both in one
+A Windows ZIP or Mac DMG contains all these components. The GPL (PyQt6 and the
+CZI and LIF readers) does not allow added restrictions, and the Omnipose licence adds one (noncommercial use). Distributing both in one
 package is therefore questionable, and the packages are not public until this is clarified.
 Installing from source is different: each user obtains the components from their own publishers.
